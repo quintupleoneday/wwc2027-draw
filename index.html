@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>女子W杯2027 組み合わせ抽選シミュレーター（非公式）｜QuintupleOneDay</title>
+<meta name="description" content="ブラジルで開催される女子W杯2027の組み合わせ抽選を何度でも体験。日本の対戦相手・試合日程・勝ち上がりルートがわかる非公式シミュレーターです。">
+<meta name="theme-color" content="#070b1f">
+<link rel="canonical" href="https://quintupleoneday.github.io/wwc2027-draw/">
+
+<!-- OGP / Twitter card (SITE_URL in app.js must match these literals) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="QuintupleOneDay">
+<meta property="og:title" content="女子W杯2027 組み合わせ抽選シミュレーター（非公式）">
+<meta property="og:description" content="日本はどのグループ？ 対戦相手は？ ブラジル大会の抽選を何度でも体験できる非公式シミュレーター。結果はURLで共有できます。">
+<meta property="og:url" content="https://quintupleoneday.github.io/wwc2027-draw/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@quintupleoneday">
+<meta name="twitter:title" content="女子W杯2027 組み合わせ抽選シミュレーター（非公式）">
+<meta name="twitter:description" content="日本はどのグループ？ 対戦相手は？ ブラジル大会の抽選を何度でも体験できる非公式シミュレーター。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Oswald:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   0. Tokens
+   ===================================================================== */
+:root {
+  --bg0: #070b1f;
+  --bg1: #000;
+  --gold: #d9b45a;
+  --gold-hi: #f3dc9a;
+  --gold-lo: #9c7b2e;
+  --ink: #eef1fb;
+  --mute: #aab2cf;
+  --faint: #8b94b6;
+  --glass: rgba(255, 255, 255, .05);
+  --glass-hi: rgba(255, 255, 255, .09);
+  --line: rgba(217, 180, 90, .32);
+  --line-soft: rgba(255, 255, 255, .11);
+  --br-green: #1f9d55;
+  --br-yellow: #ffd400;
+  --path1: #62c8e8;
+  --path2: #b79bff;
+  --pot1: #f3dc9a;
+  --pot2: #8fb4ff;
+  --pot3: #6fd3a1;
+  --pot4: #f09bb6;
+  --radius: 16px;
+  --font-d: "Oswald", "Bebas Neue", "Arial Narrow", "Noto Sans JP", sans-serif;
+  --font-t: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+
+/* =====================================================================
+   1. Base
+   ===================================================================== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-t);
+  font-size: 15px;
+  line-height: 1.7;
+  background: linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%);
+  overflow-x: hidden;
+}
+/* studio spotlights, fixed so they do not repaint on scroll */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 38% at 18% -4%, rgba(217, 180, 90, .20), transparent 62%),
+    radial-gradient(ellipse 60% 40% at 88% 2%, rgba(86, 116, 255, .17), transparent 62%),
+    radial-gradient(ellipse 80% 30% at 50% 108%, rgba(31, 157, 85, .10), transparent 65%);
+}
+a { color: var(--gold-hi); text-underline-offset: 3px; }
+a:hover { color: #fff; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
+img { display: block; }
+:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; border-radius: 6px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--gold); color: #1a1406; padding: 8px 14px; border-radius: 8px; }
+.skip:focus { left: 8px; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* =====================================================================
+   2. Header
+   ===================================================================== */
+.hero { position: relative; overflow: hidden; padding: 26px 0 22px; text-align: center; border-bottom: 1px solid var(--line-soft); }
+.hero::before {            /* swaying stage light cones */
+  content: ""; position: absolute; left: 50%; top: -60%; width: 140%; height: 220%;
+  transform: translateX(-50%); pointer-events: none; opacity: .55;
+  background:
+    conic-gradient(from 168deg at 30% 0%, transparent 0deg, rgba(255, 255, 255, .06) 6deg, transparent 14deg),
+    conic-gradient(from 182deg at 72% 0%, transparent 0deg, rgba(217, 180, 90, .10) 6deg, transparent 14deg);
+  animation: sway 16s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: translateX(-50%) rotate(-2.5deg); } to { transform: translateX(-50%) rotate(2.5deg); } }
+.hero .wrap { position: relative; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-d); font-weight: 500; letter-spacing: .32em; font-size: 12px; color: var(--gold);
+}
+.eyebrow::before, .eyebrow::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.eyebrow::after { transform: scaleX(-1); }
+h1 {
+  margin-top: 8px;
+  font-size: clamp(24px, 6.4vw, 40px); line-height: 1.25; font-weight: 700; letter-spacing: .02em;
+  background: linear-gradient(180deg, #fff 20%, var(--gold-hi) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 0 30px rgba(217, 180, 90, .25);
+}
+.brand-stripe { display: flex; height: 3px; width: 120px; margin: 14px auto 0; border-radius: 3px; overflow: hidden; }
+.brand-stripe i { flex: 1; }
+.brand-stripe i:nth-child(1) { background: var(--br-green); }
+.brand-stripe i:nth-child(2) { background: var(--br-yellow); }
+.brand-stripe i:nth-child(3) { background: var(--gold); }
+.subline { margin-top: 12px; font-size: 12.5px; color: var(--gold-hi); letter-spacing: .02em; }
+.intro { margin: 10px auto 0; max-width: 680px; text-wrap: balance; font-size: 13.5px; color: var(--mute); }
+
+/* =====================================================================
+   3. Panels (glass cards) and buttons
+   ===================================================================== */
+main { padding: 18px 0 40px; }
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .025));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+section.panel, .stage { margin-top: 16px; }
+.panel > h2, .sec-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 17px; line-height: 1.4; font-weight: 700; color: #fff; margin-bottom: 4px;
+}
+.panel > h2::before {
+  content: ""; width: 4px; height: 1.1em; border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo));
+}
+.lead { font-size: 12.5px; color: var(--mute); margin-bottom: 12px; }
+.empty { padding: 22px 12px; text-align: center; color: var(--mute); font-size: 13.5px; border: 1px dashed var(--line); border-radius: 12px; background: rgba(0, 0, 0, .18); }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--glass); color: var(--ink);
+  font-weight: 700; font-size: 14px; letter-spacing: .02em;
+  transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+}
+.btn:hover:not(:disabled) { background: var(--glass-hi); border-color: var(--gold); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; }
+.btn.primary {
+  color: #1a1406; border-color: transparent;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo));
+  box-shadow: 0 6px 20px rgba(217, 180, 90, .28);
+}
+.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #fff1c4, var(--gold-hi) 55%, var(--gold)); }
+.btn.ghost { background: transparent; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* controls */
+.controls .btn-row .btn { flex: 1 1 calc(50% - 8px); }
+.ctl-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mute); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; min-height: 36px; font-size: 12.5px; cursor: pointer; color: var(--mute); }
+.seg button + button { border-left: 1px solid var(--line-soft); }
+.seg button[aria-pressed="true"] { background: rgba(217, 180, 90, .2); color: var(--gold-hi); font-weight: 700; }
+.seed { font-size: 12px; color: var(--mute); }
+.seed b { font-family: var(--font-d); font-weight: 500; letter-spacing: .08em; color: var(--gold-hi); font-size: 14px; }
+
+/* =====================================================================
+   4. Flags, chips, tags
+   ===================================================================== */
+.flag {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 24px; height: 18px; border-radius: 3px; overflow: hidden;
+  background: rgba(255, 255, 255, .08); box-shadow: 0 0 0 1px rgba(255, 255, 255, .15);
+}
+.flag img { width: 24px; height: 18px; object-fit: cover; }
+.flag.badge { font-family: var(--font-d); font-size: 9px; letter-spacing: .04em; color: var(--gold-hi); background: rgba(217, 180, 90, .14); box-shadow: 0 0 0 1px var(--line); border-radius: 5px; }
+.flag.lg { width: 36px; height: 27px; border-radius: 4px; }
+.flag.lg img { width: 36px; height: 27px; }
+.flag.lg.badge { font-size: 12px; }
+.flag.sm { width: 18px; height: 13.5px; border-radius: 2px; }
+.flag.sm img { width: 18px; height: 13.5px; }
+.flag.sm.badge { font-size: 7px; border-radius: 3px; }
+.chip { display: inline-block; padding: 0 6px; border: 1px solid var(--line-soft); border-radius: 999px; font-family: var(--font-d); font-size: 10px; letter-spacing: .04em; line-height: 16px; color: var(--mute); white-space: nowrap; }
+.tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 10px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+.tag.prov { color: #ffd9a0; background: rgba(255, 170, 60, .14); border: 1px solid rgba(255, 170, 60, .35); }
+.tag.host { color: #0b2a17; background: var(--br-green); }
+.tag.path1 { color: var(--path1); border: 1px solid rgba(98, 200, 232, .45); background: rgba(98, 200, 232, .08); }
+.tag.path2 { color: var(--path2); border: 1px solid rgba(183, 155, 255, .45); background: rgba(183, 155, 255, .08); }
+.potdot {
+  flex: none; width: 16px; height: 16px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 10px; font-weight: 600; color: #0a0e24; line-height: 1;
+}
+.potdot.p1 { background: var(--pot1); }
+.potdot.p2 { background: var(--pot2); }
+.potdot.p3 { background: var(--pot3); }
+.potdot.p4 { background: var(--pot4); }
+
+/* =====================================================================
+   5. Stage layout: pots | narration + board
+   ===================================================================== */
+.stage { display: flex; flex-direction: column; gap: 16px; }
+.stage .panel { margin-top: 0; }
+.right { display: contents; }
+.pots { order: 2; }
+.narration { order: 1; }
+.board { order: 3; }
+
+/* pots */
+.pots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pot { border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px 8px 6px; background: rgba(0, 0, 0, .2); min-width: 0; }
+.pot-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-family: var(--font-d); letter-spacing: .12em; font-size: 12px; color: var(--mute); }
+.pot-h .potdot { width: 18px; height: 18px; font-size: 11px; }
+.pot ul { display: flex; flex-direction: column; }
+.pt {
+  display: flex; align-items: flex-start; gap: 6px; padding: 5px 4px; border-radius: 8px; min-width: 0;
+  transition: opacity .6s, filter .6s, background .3s;
+}
+.pt + .pt { border-top: 1px solid rgba(255, 255, 255, .05); }
+.pt .flag { margin-top: 2px; }
+.pt-main { min-width: 0; flex: 1; }
+.pt-name { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; margin-top: 1px; font-size: 10.5px; color: var(--mute); }
+.pt-meta .rk { font-family: var(--font-d); letter-spacing: .03em; }
+.pt-sub { display: block; font-size: 10.5px; line-height: 1.4; color: var(--faint); margin-top: 1px; }
+.pt.drawn { opacity: .22; filter: grayscale(1); }
+.pt.now { background: rgba(217, 180, 90, .18); }
+.pt.jp { background: linear-gradient(90deg, rgba(217, 180, 90, .22), rgba(217, 180, 90, .04)); box-shadow: inset 0 0 0 1px var(--line); }
+.pt.jp .pt-name { color: var(--gold-hi); }
+
+/* narration */
+.narration {
+  display: flex; align-items: center; gap: 12px; z-index: 30;
+  padding: 12px 14px; min-height: 84px;
+  background: linear-gradient(180deg, rgba(20, 26, 62, .9), rgba(8, 11, 30, .92));
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, .15), 0 10px 34px rgba(0, 0, 0, .55), 0 0 40px rgba(217, 180, 90, .10);
+}
+main[data-status="running"] .narration, main[data-status="step"] .narration { position: sticky; top: 8px; }
+.spot {
+  flex: none; width: 66px; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 4px; border-radius: 12px; text-align: center;
+  background: radial-gradient(circle at 50% 0%, rgba(217, 180, 90, .28), rgba(0, 0, 0, .35) 70%);
+  border: 1px solid var(--line);
+}
+.spot-pot { font-family: var(--font-d); font-size: 11px; letter-spacing: .14em; color: var(--gold); }
+.spot-name { font-size: 10.5px; font-weight: 700; line-height: 1.25; max-width: 60px; overflow-wrap: anywhere; }
+.spot.pop { animation: spotPop .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes spotPop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#narration { min-width: 0; flex: 1; }
+.narr-main { font-size: clamp(15.5px, 4.4vw, 21px); font-weight: 700; line-height: 1.5; color: #fff; }
+.narr-main em { font-style: normal; color: var(--gold-hi); }
+.narr-note { margin-top: 3px; font-size: 12px; line-height: 1.6; color: var(--mute); white-space: pre-line; }
+.narr-note:empty { display: none; }
+.narr-go { margin-top: 6px; }
+.narr-go .btn { min-height: 36px; padding: 4px 14px; font-size: 13px; }
+
+/* =====================================================================
+   6. Group board
+   ===================================================================== */
+.board-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.gcard {
+  position: relative; border: 1px solid var(--line-soft); border-radius: 14px; padding: 8px 10px 8px;
+  background: rgba(0, 0, 0, .22); transition: border-color .3s, box-shadow .3s, background .3s;
+}
+.gcard-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.gletter { font-family: var(--font-d); font-weight: 700; font-size: 30px; line-height: 1; color: var(--gold-hi); letter-spacing: .02em; min-width: 26px; }
+.gcard-h .tag { margin-left: auto; }
+.slots { display: flex; flex-direction: column; }
+.slot { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 6px; border-radius: 8px; min-width: 0; }
+.slot + .slot { border-top: 1px solid rgba(255, 255, 255, .06); }
+.slot-id { flex: none; width: 24px; font-family: var(--font-d); font-size: 12px; letter-spacing: .04em; color: var(--faint); }
+.slot-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+.slot-name { min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .ph { color: var(--faint); font-weight: 400; letter-spacing: .2em; }
+.slot .flag { visibility: visible; }
+.slot.empty-slot .flag { visibility: hidden; }
+.slot .tag { flex: none; }
+.slot.land { animation: land .55s cubic-bezier(.2, 1.3, .35, 1); }
+@keyframes land {
+  0% { opacity: 0; transform: translateY(-16px) scale(.94); background: rgba(217, 180, 90, .45); }
+  60% { opacity: 1; }
+  100% { transform: none; background: transparent; }
+}
+.slot.jp { background: linear-gradient(90deg, rgba(217, 180, 90, .28), rgba(217, 180, 90, .06)); box-shadow: inset 0 0 0 1px var(--gold), 0 0 16px rgba(217, 180, 90, .28); }
+.slot.jp .slot-name { color: var(--gold-hi); font-size: 14.5px; }
+.slot.jp .slot-id { color: var(--gold); }
+.slot.jp.pulse { animation: land .55s cubic-bezier(.2, 1.3, .35, 1), jpPulse 2.2s ease-out .5s 2; }
+@keyframes jpPulse {
+  0% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 0 rgba(243, 220, 154, .75); }
+  70% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 16px rgba(243, 220, 154, 0); }
+  100% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 16px rgba(217, 180, 90, .28); }
+}
+.gcard.has-jp { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(217, 180, 90, .4), 0 0 28px rgba(217, 180, 90, .22); background: rgba(217, 180, 90, .07); }
+.gcard.hl-skip { border-color: #ff7b7b; box-shadow: 0 0 0 1px rgba(255, 123, 123, .45), 0 0 22px rgba(255, 90, 90, .22); animation: shake .4s; }
+.gcard.hl-target { border-color: var(--gold-hi); box-shadow: 0 0 0 2px rgba(243, 220, 154, .6), 0 0 30px rgba(243, 220, 154, .3); }
+@keyframes shake { 20% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 80% { transform: translateX(-2px); } }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 11.5px; color: var(--mute); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* =====================================================================
+   7. Japan panel
+   ===================================================================== */
+.jp-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+.jp-letter {
+  flex: none; width: 74px; height: 74px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-weight: 700; font-size: 52px; line-height: 1; color: #1a1406;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold) 60%, var(--gold-lo));
+  box-shadow: 0 0 34px rgba(217, 180, 90, .45);
+}
+.jp-head h3 { font-size: clamp(18px, 5vw, 23px); line-height: 1.35; }
+.jp-head h3 em { font-style: normal; color: var(--gold-hi); }
+.jp-head p { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+.callouts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.callout {
+  display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 12px;
+  background: rgba(217, 180, 90, .10); border: 1px solid var(--line); font-weight: 700; font-size: 14px; line-height: 1.5;
+}
+.callout .ic { flex: none; font-family: var(--font-d); color: var(--gold); font-size: 15px; line-height: 1.5; }
+.callout small { display: block; font-weight: 400; font-size: 11.5px; color: var(--mute); }
+.callout.green { background: rgba(31, 157, 85, .12); border-color: rgba(31, 157, 85, .5); }
+.callout.green .ic { color: var(--br-yellow); }
+.sub-h { margin: 14px 0 8px; font-size: 14px; font-weight: 700; color: var(--gold-hi); }
+.fixtures { display: flex; flex-direction: column; gap: 8px; }
+.fx { display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(0, 0, 0, .2); }
+.fx-md { grid-row: span 2; text-align: center; font-family: var(--font-d); letter-spacing: .06em; line-height: 1.1; color: var(--gold); font-size: 11px; }
+.fx-md b { display: block; font-size: 26px; font-weight: 600; color: var(--gold-hi); }
+.fx-date { font-size: 12.5px; color: var(--mute); }
+.fx-opp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.fx-opp .nm { font-size: 16px; font-weight: 700; }
+.fx-opp .rk { font-family: var(--font-d); font-size: 12px; color: var(--mute); letter-spacing: .03em; }
+.group-line { margin-top: 10px; font-size: 12.5px; color: var(--mute); }
+.routes { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.route { border: 1px solid var(--line-soft); border-radius: 14px; padding: 12px; background: rgba(0, 0, 0, .2); }
+.route.first { border-color: var(--line); background: rgba(217, 180, 90, .06); }
+.route-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+.route-h .tag { font-weight: 500; }
+.rt { padding: 8px 0; }
+.rt + .rt { border-top: 1px dashed var(--line-soft); }
+.rt-stage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 11.5px; color: var(--gold); }
+.rt-stage b { font-size: 12.5px; letter-spacing: .04em; }
+.rt-stage span { color: var(--faint); }
+.rt-opp { font-size: 14px; font-weight: 500; line-height: 1.6; }
+.rt-opp .mu { color: var(--mute); font-weight: 400; }
+.nm-pill { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; white-space: nowrap; }
+.p1map { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(0, 0, 0, .2); }
+.note-s { margin-top: 12px; font-size: 11.5px; color: var(--faint); line-height: 1.7; }
+
+/* =====================================================================
+   8. Bracket
+   ===================================================================== */
+.bk { display: flex; flex-direction: column; gap: 14px; }
+.bk-side { display: flex; flex-direction: column; }
+.bk-title { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.bk-final { order: 3; }
+.bk-side.left { order: 1; }
+.bk-side.right { order: 2; }
+.node { display: flex; flex-direction: column; align-items: stretch; position: relative; }
+.node > .match { order: 0; }
+.node > .kids { order: 1; margin: 6px 0 4px 12px; padding-left: 12px; border-left: 2px solid var(--line-soft); display: flex; flex-direction: column; gap: 6px; }
+.match {
+  position: relative; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(8, 11, 30, .85); padding: 5px 7px; width: 100%; max-width: 380px;
+}
+.match.jp { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(217, 180, 90, .35), 0 0 18px rgba(217, 180, 90, .25); }
+.m-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-bottom: 3px; font-size: 10px; color: var(--faint); line-height: 1.4; }
+.m-no { font-family: var(--font-d); letter-spacing: .06em; color: var(--gold); font-size: 11px; }
+.m-stage { color: var(--mute); }
+.m-when { flex-basis: 100%; }
+.ln { padding: 2px 0; }
+.ln + .ln { border-top: 1px solid rgba(255, 255, 255, .06); }
+.ln-lab { display: block; font-size: 10px; color: var(--faint); line-height: 1.3; }
+.ln-team { display: flex; align-items: flex-start; gap: 5px; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.ln-team span.t { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 11px; line-height: 1.35; }
+.ln.prov .ln-team { font-weight: 400; color: var(--mute); }
+.ln.me { background: rgba(217, 180, 90, .16); border-radius: 5px; padding-left: 3px; padding-right: 3px; }
+.ln.me .ln-team { color: var(--gold-hi); }
+.ln.win .ln-team { font-weight: 400; color: var(--mute); font-size: 11.5px; }
+.bk-third { margin-top: 8px; font-size: 11px; color: var(--faint); text-align: center; }
+.bk-legend { margin-top: 12px; font-size: 11.5px; color: var(--mute); line-height: 1.7; }
+.bk-legend .gold-line { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+
+/* =====================================================================
+   9. Stats
+   ===================================================================== */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+.tile { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: rgba(0, 0, 0, .22); }
+.tile:first-child { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(31, 157, 85, .16), rgba(255, 212, 0, .06)); border-color: rgba(31, 157, 85, .55); }
+.tile .k { font-size: 11.5px; color: var(--mute); line-height: 1.5; }
+.tile .v { font-family: var(--font-d); font-weight: 600; font-size: 34px; line-height: 1.15; color: #fff; letter-spacing: .02em; }
+.tile .v small { font-size: 16px; color: var(--mute); margin-left: 2px; font-weight: 400; }
+.tile .s { font-size: 11px; color: var(--faint); line-height: 1.5; }
+.chart { margin-top: 18px; }
+.chart h3 { font-size: 14px; font-weight: 700; color: var(--gold-hi); margin-bottom: 2px; }
+.chart .cap { font-size: 11.5px; color: var(--mute); margin-bottom: 8px; }
+.vbars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 170px; padding-top: 4px; }
+.vbars li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.vbars .v { font-size: 10.5px; color: var(--ink); font-family: var(--font-d); letter-spacing: .02em; margin-bottom: 3px; white-space: nowrap; }
+.vbars .col { width: 12px; flex: none; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); min-height: 2px; }
+.vbars .col.zero { background: rgba(255, 255, 255, .25); }
+.vbars .k { margin-top: 5px; font-family: var(--font-d); font-weight: 600; font-size: 17px; color: var(--gold-hi); line-height: 1; }
+.vbars .p { font-size: 9.5px; color: var(--faint); line-height: 1.4; }
+.hbars { display: flex; flex-direction: column; gap: 6px; }
+.hb { display: grid; grid-template-columns: minmax(104px, 40%) 1fr 50px; align-items: center; gap: 8px; }
+.hb .lab { display: flex; align-items: center; gap: 6px; font-size: 12.5px; min-width: 0; }
+.hb .lab span.t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb .track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+.hb .track i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); }
+.hb .val { text-align: right; font-family: var(--font-d); font-size: 13px; letter-spacing: .03em; color: var(--ink); }
+.hb.hi .lab { color: var(--br-yellow); font-weight: 700; }
+.chart-cols { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.warn { margin-top: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 170, 60, .4); background: rgba(255, 170, 60, .08); font-size: 12px; color: #ffd9a0; }
+
+/* =====================================================================
+   10. Share, notes, footer, toast
+   ===================================================================== */
+.share-preview { padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(0, 0, 0, .25); font-size: 13px; line-height: 1.7; color: var(--mute); margin-bottom: 12px; word-break: break-all; }
+.share-url { width: 100%; margin-top: 10px; padding: 9px 12px; min-height: 40px; color: var(--mute); background: rgba(0, 0, 0, .3); border: 1px solid var(--line-soft); border-radius: 10px; font: 12px/1.4 var(--font-t); }
+.notes ol { counter-reset: n; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.notes li { position: relative; padding-left: 28px; font-size: 13px; line-height: 1.8; color: #d5daee; }
+.notes li::before {
+  counter-increment: n; content: counter(n);
+  position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 11px; color: var(--gold-hi); border: 1px solid var(--line);
+}
+.notes ul.rules { margin: 6px 0 0 4px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--mute); }
+.notes ul.rules li { padding-left: 14px; font-size: 12.5px; line-height: 1.7; color: var(--mute); }
+.notes ul.rules li::before { content: ""; counter-increment: none; width: 5px; height: 5px; top: 11px; left: 2px; background: var(--gold); border: 0; }
+.disclaimer { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(217, 180, 90, .07); font-size: 13px; font-weight: 700; }
+.footer { padding: 24px 0 40px; text-align: center; font-size: 12px; color: var(--faint); border-top: 1px solid var(--line-soft); }
+.footer .brand-stripe { margin-bottom: 12px; }
+#toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 90;
+  max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: #1a1406; text-align: center;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold)); box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+noscript .panel { margin-top: 16px; }
+
+/* =====================================================================
+   11. Responsive
+   ===================================================================== */
+@media (min-width: 480px) {
+  .controls .btn-row .btn { flex: 1 1 0; }
+  .board-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 640px) {
+  body { font-size: 15.5px; }
+  .wrap { padding: 0 20px; }
+  .panel { padding: 20px 22px; }
+  .pots-grid { grid-template-columns: repeat(4, 1fr); }
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+  .tile:first-child { grid-column: auto; }
+  .routes { grid-template-columns: 1fr 1fr; }
+  .chart-cols { grid-template-columns: repeat(3, 1fr); }
+  .callouts { flex-direction: row; flex-wrap: wrap; }
+  .callout { flex: 1 1 260px; }
+  .fixtures { display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+/* desktop: pots on the left, narration + board on the right */
+@media (min-width: 1024px) {
+  .stage { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .pots, .narration, .board { order: 0; }
+  .pots-grid { grid-template-columns: 1fr; }
+  .pot ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .pot .pt + .pt { border-top: 0; }
+  .pt { border-bottom: 1px solid rgba(255, 255, 255, .05); }
+  .board-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .vbars { height: 190px; }
+  .vbars .col { width: 18px; }
+  .vbars .v { font-size: 12px; }
+}
+/* full tree bracket needs ~1060px of inner width */
+@media (min-width: 1180px) {
+  .bk { flex-direction: row; align-items: center; justify-content: center; gap: 0; overflow-x: auto; padding: 4px 0; }
+  .bk-side { flex-direction: row; align-items: center; }
+  .bk-side .bk-title { display: none; }
+  .bk-side.left { order: 0; }
+  .bk-final { order: 1; position: relative; margin: 0 16px; width: 128px; flex: none; }
+  .bk-side.right { order: 2; }
+  .node { flex-direction: row; align-items: center; }
+  .node > .match { order: 0; width: 128px; flex: none; }
+  .node > .kids { order: -1; margin: 0; padding: 0; border: 0; gap: 0; justify-content: center; }
+  /* left side: kids | match, lines run to the right */
+  .kids > .node { padding: 5px 16px 5px 0; position: relative; }
+  .kids > .node::before { content: ""; position: absolute; right: 0; top: 50%; width: 16px; border-top: 2px solid var(--line-soft); }
+  .kids > .node::after { content: ""; position: absolute; right: 0; width: 0; border-right: 2px solid var(--line-soft); }
+  .kids > .node:first-child::after { top: 50%; bottom: 0; }
+  .kids > .node:last-child::after { top: 0; bottom: 50%; }
+  .kids + .match { margin-left: 16px; }
+  .kids + .match::before { content: ""; position: absolute; left: -16px; top: 50%; width: 16px; border-top: 2px solid var(--line-soft); }
+  .kids > .node.jp::before { border-top: 3px solid var(--gold); }
+  .kids > .node.jp::after { border-right: 3px solid var(--gold); }
+  .kids + .match.jp::before { border-top: 3px solid var(--gold); }
+  /* right side: mirror (match on the inner side, kids outward) */
+  .bk-side.right .node > .kids { order: 1; }
+  .bk-side.right .kids > .node { padding: 5px 0 5px 16px; }
+  .bk-side.right .kids > .node::before { right: auto; left: 0; }
+  .bk-side.right .kids > .node::after { right: auto; left: 0; border-right: 0; border-left: 2px solid var(--line-soft); }
+  .bk-side.right .kids > .node.jp::after { border-left: 3px solid var(--gold); }
+  .bk-side.right .kids + .match { margin-left: 0; margin-right: 16px; }
+  .bk-side.right .kids + .match::before { left: auto; right: -16px; }
+  /* semi-final -> final stubs */
+  .bk-side > .node > .match::after { content: ""; position: absolute; top: 50%; width: 16px; border-top: 2px solid var(--line-soft); }
+  .bk-side.left > .node > .match::after { right: -16px; }
+  .bk-side.right > .node > .match::after { left: -16px; }
+  .bk-side > .node > .match.jp::after { border-top: 3px solid var(--gold); }
+  .bk-final .match { width: 128px; }
+  .bk-title-final { text-align: center; }
+}
+
+/* =====================================================================
+   12. Reduced motion: nothing moves, results appear instantly
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#controls">操作パネルへ移動</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">DRAW NIGHT 2027</p>
+    <h1>女子W杯2027 組み合わせ抽選シミュレーター</h1>
+    <div class="brand-stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="subline">ブラジル大会・本番の抽選は2026年12月11日（日本時間12日1:30）｜非公式・QuintupleOneDay</p>
+    <p class="intro">FIFAの抽選手順をもとに、ブラジル大会の組み合わせ抽選を何度でも体験できます。<br>日本はどの組に入り、誰と戦い、どんな道で決勝を目指すのか。結果は是非URLでシェアしてくださいね。</p>
+  </div>
+</header>
+
+<main id="main" data-status="idle">
+<div class="wrap">
+  <noscript><div class="panel">このシミュレーターの利用にはJavaScriptを有効にしてください。</div></noscript>
+
+  <!-- 2. Controls -->
+  <section id="controls" class="panel controls" aria-label="抽選の操作">
+    <div class="btn-row">
+      <button type="button" id="btn-start" class="btn primary">抽選スタート</button>
+      <button type="button" id="btn-step" class="btn">1チームずつ</button>
+      <button type="button" id="btn-instant" class="btn">結果だけ見る</button>
+      <button type="button" id="btn-again" class="btn ghost">もう一度</button>
+    </div>
+    <div class="ctl-meta">
+      <div class="speed">
+        <span id="speed-label">再生速度</span>
+        <div class="seg" role="group" aria-labelledby="speed-label">
+          <button type="button" data-speed="slow" aria-pressed="false">ゆっくり</button>
+          <button type="button" data-speed="normal" aria-pressed="true">ふつう</button>
+          <button type="button" data-speed="fast" aria-pressed="false">速い</button>
+        </div>
+      </div>
+      <p class="seed">抽選番号 <b id="seed-label">#</b></p>
+    </div>
+  </section>
+
+  <!-- 3-5. Pots, narration, board -->
+  <div class="stage">
+    <section id="pots" class="panel pots" aria-labelledby="pots-h">
+      <h2 id="pots-h">ポット分け</h2>
+      <p class="lead" id="pots-lead"></p>
+      <div id="pots-grid" class="pots-grid"></div>
+    </section>
+
+    <div class="right">
+      <section id="narration-panel" class="panel narration" aria-label="抽選の実況">
+        <div class="spot" id="spot" aria-hidden="true">
+          <span class="spot-pot" id="spot-pot">DRAW</span>
+          <span id="spot-flag"></span>
+          <span class="spot-name" id="spot-name"></span>
+        </div>
+        <div id="narration" aria-live="polite" aria-atomic="true"></div>
+      </section>
+
+      <section id="board" class="panel board" aria-labelledby="board-h">
+        <h2 id="board-h">グループ抽選ボード</h2>
+        <p class="lead">A1〜H4は各グループの位置番号です。右端の丸数字は、その位置に入るチームのポットを表します。</p>
+        <div id="board-grid" class="board-grid"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="potdot p1">1</i>ポット1</span>
+          <span><i class="potdot p2">2</i>ポット2</span>
+          <span><i class="potdot p3">3</i>ポット3</span>
+          <span><i class="potdot p4">4</i>ポット4</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 6. Japan -->
+  <section id="japan" class="panel" aria-labelledby="japan-h">
+    <h2 id="japan-h">日本の行方</h2>
+    <div id="japan-body"></div>
+  </section>
+
+  <!-- 7. Bracket -->
+  <section id="bracket" class="panel" aria-labelledby="bracket-h">
+    <h2 id="bracket-h">トーナメント表</h2>
+    <div id="bracket-body"></div>
+  </section>
+
+  <!-- 8. Stats -->
+  <section id="stats" class="panel" aria-labelledby="stats-h">
+    <h2 id="stats-h">シミュレーションで見る日本の運命</h2>
+    <div id="stats-body"></div>
+  </section>
+
+  <!-- 9. Share -->
+  <section id="share" class="panel" aria-labelledby="share-h">
+    <h2 id="share-h">結果をシェア</h2>
+    <p class="lead" id="share-lead">抽選が終わると、この抽選結果をXでシェアしたり、リンクをコピーしたりできます。</p>
+    <div id="share-preview" class="share-preview" hidden></div>
+    <div class="btn-row">
+      <a id="btn-tweet" class="btn primary" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+      <button type="button" id="btn-copy" class="btn" disabled>リンクをコピー</button>
+    </div>
+    <input id="share-url" class="share-url" type="text" readonly hidden aria-label="共有リンク">
+  </section>
+
+  <!-- 10. Notes -->
+  <section id="notes" class="panel notes" aria-labelledby="notes-h">
+    <h2 id="notes-h">注記</h2>
+    <ol id="notes-list"></ol>
+    <p class="disclaimer">本ツールはFIFAとは無関係の非公式ファンメイドです。</p>
+  </section>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="brand-stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>QuintupleOneDay｜<a href="https://note.com/quintupleoneday" target="_blank" rel="noopener">note</a>｜<a href="https://x.com/quintupleoneday" target="_blank" rel="noopener">@quintupleoneday</a></p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== data.js ===== */
+/* =====================================================================
+ * DATA — edit this file to update the simulator (e.g. after 7 Dec 2026)
+ *
+ * status: 'Q' = qualified (confirmed)   'P' = projected (not yet decided)
+ * rank / pts: FIFA/Coca-Cola Women's World Ranking, 20 Oct 2026
+ *   (points as listed by globalfootballrankings.com; top ranks cross-checked
+ *    against inside.fifa.com). Replace with the 7 Dec 2026 edition.
+ * flag: flagcdn.com code (null = show text badge)
+ * ===================================================================== */
+(function (root) {
+  'use strict';
+
+  var DATA = {
+    version: '2026-11-30',
+    rankingDate: '2026年10月20日',
+    nextUpdate: '2026年12月7日',
+
+    teams: [
+      // id,   ja,                en,              conf,       rank, pts,     flag,     status, host
+      t('BRA', 'ブラジル',        'Brazil',        'CONMEBOL',   7, 1970.87, 'br',     'Q', true),
+      t('ESP', 'スペイン',        'Spain',         'UEFA',       1, 2121.50, 'es',     'Q'),
+      t('USA', 'アメリカ',        'USA',           'CONCACAF',   2, 2042.38, 'us',     'Q'),
+      t('GER', 'ドイツ',          'Germany',       'UEFA',       3, 2034.62, 'de',     'Q'),
+      t('ENG', 'イングランド',    'England',       'UEFA',       4, 2025.47, 'gb-eng', 'P'),
+      t('JPN', '日本',            'Japan',         'AFC',        5, 1994.43, 'jp',     'Q'),
+      t('FRA', 'フランス',        'France',        'UEFA',       6, 1983.77, 'fr',     'Q'),
+      t('SWE', 'スウェーデン',    'Sweden',        'UEFA',       8, 1938.13, 'se',     'P'),
+      t('CAN', 'カナダ',          'Canada',        'CONCACAF',   9, 1926.96, 'ca',     'Q'),
+      t('DEN', 'デンマーク',      'Denmark',       'UEFA',      10, 1920.14, 'dk',     'Q'),
+      t('NED', 'オランダ',        'Netherlands',   'UEFA',      11, 1918.30, 'nl',     'P'),
+      t('PRK', '北朝鮮',          'DPR Korea',     'AFC',       12, 1916.52, 'kp',     'Q'),
+      t('NOR', 'ノルウェー',      'Norway',        'UEFA',      13, 1883.31, 'no',     'P'),
+      t('ITA', 'イタリア',        'Italy',         'UEFA',      14, 1871.59, 'it',     'P'),
+      t('AUS', 'オーストラリア',  'Australia',     'AFC',       15, 1831.48, 'au',     'Q'),
+      t('ISL', 'アイスランド',    'Iceland',       'UEFA',      16, 1799.75, 'is',     'P'),
+      t('KOR', '韓国',            'Korea Republic','AFC',       17, 1791.13, 'kr',     'Q'),
+      t('CHN', '中国',            'China PR',      'AFC',       18, 1786.80, 'cn',     'Q'),
+      t('COL', 'コロンビア',      'Colombia',      'CONMEBOL',  19, 1780.16, 'co',     'Q'),
+      t('IRL', 'アイルランド',    'Rep. of Ireland','UEFA',     21, 1771.66, 'ie',     'P'),
+      t('MEX', 'メキシコ',        'Mexico',        'CONCACAF',  28, 1707.10, 'mx',     'Q'),
+      t('ARG', 'アルゼンチン',    'Argentina',     'CONMEBOL',  30, 1689.16, 'ar',     'Q'),
+      t('NZL', 'ニュージーランド','New Zealand',   'OFC',       33, 1645.41, 'nz',     'Q'),
+      t('PHI', 'フィリピン',      'Philippines',   'AFC',       39, 1562.91, 'ph',     'Q'),
+      t('JAM', 'ジャマイカ',      'Jamaica',       'CONCACAF',  40, 1558.19, 'jm',     'Q'),
+      t('CMR', 'カメルーン',      'Cameroon',      'CAF',       62, 1416.49, 'cm',     'Q'),
+      t('MAR', 'モロッコ',        'Morocco',       'CAF',       64, 1384.71, 'ma',     'Q'),
+      t('ALG', 'アルジェリア',    'Algeria',       'CAF',       73, 1346.06, 'dz',     'Q'),
+      t('MWI', 'マラウイ',        'Malawi',        'CAF',      104, 1177.33, 'mw',     'Q')
+    ],
+
+    // Projected UEFA play-off round 2 (1 & 5 Dec): higher FIFA-ranked side assumed to win.
+    // The lowest-ranked winner (UEFA league ranking; FIFA rank used as a proxy) goes to
+    // the inter-confederation play-off instead.
+    uefaTies: [
+      ['ENG', 'ウクライナ'], ['SWE', 'スコットランド'], ['NED', 'スロベニア'], ['NOR', 'ウェールズ'],
+      ['ITA', 'フィンランド'], ['ISL', 'ポルトガル'], ['IRL', 'ポーランド'], ['AUT', 'スイス']
+    ],
+
+    // Inter-confederation play-off, final phase (Feb–Mar 2027): 6 teams, 3 paths.
+    // Fixed entrants + uncertain ones; the simulator samples the uncertain ones.
+    playoff: {
+      fixed: [
+        po('AUT', 'オーストリア', 'UEFA', 25, 'at', 'P'),
+        po('VEN', 'ベネズエラ', 'CONMEBOL', 42, 've', 'Q')
+      ],
+      concacafTies: [   // the two winners advance (played 2 Dec 2026)
+        [po('CRC', 'コスタリカ', 'CONCACAF', 41, 'cr'), po('SLV', 'エルサルバドル', 'CONCACAF', 78, 'sv')],
+        [po('HAI', 'ハイチ', 'CONCACAF', 48, 'ht'), po('PAN', 'パナマ', 'CONCACAF', 54, 'pa')]
+      ],
+      preliminary: [     // Rabat, 28 Nov – 5 Dec 2026: top two of six advance
+        po('TPE', 'チャイニーズ・タイペイ', 'AFC', 38, null),
+        po('UZB', 'ウズベキスタン', 'AFC', 51, 'uz'),
+        po('PNG', 'パプアニューギニア', 'OFC', 55, 'pg'),
+        po('RSA', '南アフリカ', 'CAF', 59, 'za'),
+        po('ECU', 'エクアドル', 'CONMEBOL', 60, 'ec'),
+        po('GHA', 'ガーナ', 'CAF', 65, 'gh')
+      ]
+    },
+
+    confJa: {
+      AFC: 'アジア (AFC)', UEFA: '欧州 (UEFA)', CONCACAF: '北中米カリブ海 (CONCACAF)',
+      CONMEBOL: '南米 (CONMEBOL)', CAF: 'アフリカ (CAF)', OFC: 'オセアニア (OFC)'
+    },
+
+    // Match dates of the group's position-1 team (Japan is always position 1).
+    // Source: 20 Aug 2026 schedule (via Netflix Tudum listing). When the two matches of a
+    // matchday are on different dates, both dates are shown.
+    pos1Dates: {
+      A: ['6月24日（マラカナン）', '6月29日（サンパウロ）', '7月4日（ブラジリア）'],
+      B: ['6月25日', '6月30日', '7月5日'],
+      C: ['6月26日', '6月30日または7月1日', '7月5日'],
+      D: ['6月26日', '7月1日', '7月6日'],
+      E: ['6月27日', '7月2日', '7月7日'],
+      F: ['6月27日', '7月2日または7月3日', '7月7日'],
+      G: ['6月28日', '7月3日', '7月8日'],
+      H: ['6月28日または6月29日', '7月4日', '7月8日']
+    },
+    knockout: {
+      49: '7月10日 フォルタレザ', 50: '7月10日 レシフェ', 51: '7月11日 ベロオリゾンテ',
+      52: '7月11日 サンパウロ', 53: '7月12日 ポルトアレグレ', 54: '7月12日 サルバドール',
+      55: '7月13日 フォルタレザ', 56: '7月13日 ブラジリア', 57: '7月16日 ベロオリゾンテ',
+      58: '7月16日 リオデジャネイロ', 59: '7月17日 フォルタレザ', 60: '7月17日 サンパウロ',
+      61: '7月20日 サンパウロ', 62: '7月21日 リオデジャネイロ', 63: '7月24日 サンパウロ',
+      64: '7月25日 リオデジャネイロ（マラカナン）'
+    }
+  };
+
+  function t(id, ja, en, conf, rank, pts, flag, status, host) {
+    return { id: id, ja: ja, en: en, conf: conf, rank: rank, pts: pts, flag: flag,
+             status: status, host: !!host };
+  }
+  function po(id, ja, conf, rank, flag, status) {
+    return { id: id, ja: ja, conf: conf, rank: rank, flag: flag, status: status || 'P' };
+  }
+
+  /* Sample the three play-off paths (rng: function returning [0,1)).
+   * Concacaf ties: 50/50. Preliminary: two of six uniformly (results not modelled).
+   * Seeds = three highest-ranked of the six; each seed is paired at random with an
+   * unseeded team from a different confederation (Draw Procedures §3/§5). */
+  function samplePlayoffPaths(rng) {
+    var P = DATA.playoff;
+    var six = P.fixed.slice();
+    P.concacafTies.forEach(function (tie) { six.push(tie[rng() < 0.5 ? 0 : 1]); });
+    var pre = P.preliminary.slice();
+    for (var k = 0; k < 2; k++) six.push(pre.splice(Math.floor(rng() * pre.length), 1)[0]);
+    six.sort(function (a, b) { return a.rank - b.rank; });
+    var seeds = six.slice(0, 3), uns = six.slice(3);
+    for (var attempt = 0; attempt < 50; attempt++) {
+      var perm = uns.slice();
+      for (var i = perm.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1)); var tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
+      }
+      var ok = seeds.every(function (s, n) { return s.conf !== perm[n].conf; });
+      if (ok) {
+        return seeds.map(function (s, n) {
+          return { id: 'PO' + (n + 1), seed: s, other: perm[n], confs: [s.conf, perm[n].conf] };
+        });
+      }
+    }
+    throw new Error('Could not form play-off paths');
+  }
+
+  // Engine input: teams + placeholders
+  function engineInput(paths) {
+    return {
+      teams: DATA.teams.map(function (x) {
+        return { id: x.id, conf: x.conf, rank: x.rank, host: x.host };
+      }),
+      placeholders: paths.map(function (p) { return { id: p.id, confs: p.confs }; })
+    };
+  }
+
+  DATA.samplePlayoffPaths = samplePlayoffPaths;
+  DATA.engineInput = engineInput;
+  if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
+  else root.WWC_DATA = DATA;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== engine.js ===== */
+/* =====================================================================
+ * WWC 2027 draw engine (QuintupleOneDay simulator)
+ * Implements FIFA "Draw Procedures for the FIFA Women's World Cup 2027":
+ *  - Brazil fixed at A1; other Pot 1 teams take position 1 of a random valid group
+ *  - Top-4 ranked: #1/#2 opposite pathways, #3/#4 opposite pathways
+ *    (Pathway 1 = groups A,C,E,G; Pathway 2 = B,D,F,H — Appendix A)
+ *  - Pots 2-4: drawn team goes to the first group (alphabetical) that is
+ *    valid AND keeps the rest of the draw solvable; position from Appendix B
+ *  - Confederations: max 1 per group, except UEFA (min 1, max 2).
+ *    Play-off placeholders carry every confederation of their path.
+ * Pure JS, no DOM. Works in the browser (window.DrawEngine) and in Node.
+ * ===================================================================== */
+(function (root) {
+  'use strict';
+
+  var GROUPS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var PATHWAY = { A: 1, C: 1, E: 1, G: 1, B: 2, D: 2, F: 2, H: 2 };
+
+  // Appendix B: for each group, the position a team from pot 2/3/4 takes.
+  var POSITION = {
+    A: { 1: 1, 2: 3, 3: 2, 4: 4 },
+    B: { 1: 1, 2: 4, 3: 3, 4: 2 },
+    C: { 1: 1, 2: 2, 3: 4, 4: 3 },
+    D: { 1: 1, 2: 3, 3: 2, 4: 4 },
+    E: { 1: 1, 2: 4, 3: 3, 4: 2 },
+    F: { 1: 1, 2: 2, 3: 4, 4: 3 },
+    G: { 1: 1, 2: 3, 3: 2, 4: 4 },
+    H: { 1: 1, 2: 4, 3: 3, 4: 2 }
+  };
+
+  // Competition Regulations art. 12.4 — group fixtures by position
+  var MATCHDAYS = [
+    [[1, 2], [3, 4]],
+    [[1, 3], [4, 2]],
+    [[4, 1], [2, 3]]
+  ];
+
+  // Appendix A — round of 16 (match no., winner slot, runner-up slot)
+  var R16 = [
+    { m: 49, a: '1A', b: '2B', path: 1 }, { m: 50, a: '1C', b: '2D', path: 1 },
+    { m: 53, a: '1E', b: '2F', path: 1 }, { m: 54, a: '1G', b: '2H', path: 1 },
+    { m: 51, a: '1B', b: '2A', path: 2 }, { m: 52, a: '1D', b: '2C', path: 2 },
+    { m: 55, a: '1F', b: '2E', path: 2 }, { m: 56, a: '1H', b: '2G', path: 2 }
+  ];
+  var QF = [
+    { m: 57, a: 49, b: 50, path: 1 }, { m: 58, a: 53, b: 54, path: 1 },
+    { m: 59, a: 51, b: 52, path: 2 }, { m: 60, a: 55, b: 56, path: 2 }
+  ];
+  var SF = [{ m: 61, a: 57, b: 58, path: 1 }, { m: 62, a: 59, b: 60, path: 2 }];
+  // Group pairs whose winners can meet in a quarter-final
+  var QF_PARTNER = { A: 'C', C: 'A', E: 'G', G: 'E', B: 'D', D: 'B', F: 'H', H: 'F' };
+
+  /* ---------- RNG: seeded so a draw can be shared by URL ---------- */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- pots ---------- */
+  // teams: [{id, conf:'UEFA'|[...], rank, host?}], placeholders: [{id, confs:[...]}]
+  function buildPots(teams, placeholders) {
+    var host = teams.filter(function (t) { return t.host; });
+    var rest = teams.filter(function (t) { return !t.host; })
+      .slice().sort(function (x, y) { return x.rank - y.rank; });
+    if (host.length !== 1) throw new Error('Exactly one host required');
+    if (rest.length !== 28) throw new Error('Need 28 non-host qualified teams, got ' + rest.length);
+    if (placeholders.length !== 3) throw new Error('Need 3 play-off placeholders');
+    var norm = function (t, pot) {
+      return {
+        id: t.id, rank: t.rank == null ? 999 : t.rank, host: !!t.host, pot: pot,
+        confs: Array.isArray(t.confs) ? t.confs.slice() : [t.conf],
+        placeholder: !!t.placeholder
+      };
+    };
+    var pots = {
+      1: [norm(host[0], 1)].concat(rest.slice(0, 7).map(function (t) { return norm(t, 1); })),
+      2: rest.slice(7, 15).map(function (t) { return norm(t, 2); }),
+      3: rest.slice(15, 23).map(function (t) { return norm(t, 3); }),
+      4: rest.slice(23, 28).map(function (t) { return norm(t, 4); })
+        .concat(placeholders.map(function (p) {
+          return norm({ id: p.id, confs: p.confs, rank: 999, placeholder: true }, 4);
+        }))
+    };
+    return pots;
+  }
+
+  /* ---------- state ---------- */
+  function newState() {
+    var s = { groups: {}, conf: {}, hasPot: {}, where: {}, partner: {} };
+    GROUPS.forEach(function (g) {
+      s.groups[g] = [null, null, null, null]; // index = position-1
+      s.conf[g] = {};
+      s.hasPot[g] = {};
+    });
+    return s;
+  }
+  function confOK(s, g, team) {
+    for (var i = 0; i < team.confs.length; i++) {
+      var c = team.confs[i];
+      var n = s.conf[g][c] || 0;
+      if (c === 'UEFA' ? n >= 2 : n >= 1) return false;
+    }
+    // a placeholder carrying the same confederation twice is impossible (paths mix confederations)
+    return true;
+  }
+  function place(s, g, team, pos) {
+    s.groups[g][pos - 1] = team;
+    s.hasPot[g][team.pot] = true;
+    s.where[team.id] = g;
+    team.confs.forEach(function (c) { s.conf[g][c] = (s.conf[g][c] || 0) + 1; });
+  }
+  function unplace(s, g, team, pos) {
+    s.groups[g][pos - 1] = null;
+    s.hasPot[g][team.pot] = false;
+    delete s.where[team.id];
+    team.confs.forEach(function (c) { s.conf[g][c] -= 1; });
+  }
+  // top-4 rule: a team and its partner (#1/#2, #3/#4) must be on opposite pathways
+  function pathOK(s, g, team) {
+    var q = s.partner[team.id];
+    if (!q || !s.where[q]) return true;
+    return PATHWAY[s.where[q]] !== PATHWAY[g];
+  }
+  function posFor(g, team) { return team.pot === 1 ? 1 : POSITION[g][team.pot]; }
+  function hasUEFA(team) { return team.confs.indexOf('UEFA') !== -1; }
+
+  /* Can the remaining teams still be placed so that every group ends
+   * with one team per pot, conf limits respected and >=1 UEFA per group? */
+  // Backtracking: lowest pot first, most-constrained team first, with
+  // matching-based pruning. Respects the top-4 pathway rule as well.
+  // Returns a completion {teamId: group} if one exists, else null.
+  function feasible(s, remaining) {
+    var ctx = { budget: 200000, sol: {}, memo: new Set() };
+    var ok = dfs(s, remaining.slice(), ctx);
+    if (ctx.budget <= 0) throw new Error('Feasibility search exceeded budget');
+    return ok ? ctx.sol : null;
+  }
+  // Bipartite matching (Kuhn) — is there a way to give every item a distinct slot?
+  function canMatch(items, slots, edge) {
+    var owner = {};
+    function aug(i, seen) {
+      for (var j = 0; j < slots.length; j++) {
+        if (seen[j] || !edge(items[i], slots[j])) continue;
+        seen[j] = true;
+        if (owner[j] === undefined || aug(owner[j], seen)) { owner[j] = i; return true; }
+      }
+      return false;
+    }
+    for (var i = 0; i < items.length; i++) if (!aug(i, {})) return false;
+    return true;
+  }
+  // Necessary conditions: (1) each pot's remaining teams can be matched to the
+  // groups still missing that pot; (2) every group lacking UEFA can get its
+  // own remaining UEFA team into a free slot; (3) per-confederation capacity.
+  function matchingPrune(s, rem) {
+    for (var p = 1; p <= 4; p++) {
+      var tp = rem.filter(function (t) { return t.pot === p; });
+      if (!tp.length) continue;
+      var gs = GROUPS.filter(function (g) { return !s.hasPot[g][p]; });
+      if (gs.length < tp.length) return false;
+      if (!canMatch(tp, gs, function (t, g) { return confOK(s, g, t); })) return false;
+    }
+    var lackingG = GROUPS.filter(function (g) { return !(s.conf[g].UEFA > 0); });
+    if (lackingG.length) {
+      var ue = rem.filter(hasUEFA);
+      if (!canMatch(lackingG, ue, function (g, t) {
+        return !s.hasPot[g][t.pot] && confOK(s, g, t);
+      })) return false;
+    }
+    var need = {};
+    rem.forEach(function (t) { t.confs.forEach(function (c) { need[c] = (need[c] || 0) + 1; }); });
+    // (4) for each non-UEFA confederation, its remaining teams need distinct
+    // groups that lack it and still have a free slot for that team's pot
+    for (var cf in need) {
+      if (cf === 'UEFA' || need[cf] < 2) continue;
+      var items = rem.filter(function (t) { return t.confs.indexOf(cf) !== -1; });
+      if (!canMatch(items, GROUPS, function (t, g) {
+        return !s.hasPot[g][t.pot] && confOK(s, g, t);
+      })) return false;
+    }
+    for (var c in need) {
+      var cap = 0;
+      GROUPS.forEach(function (g) {
+        var n = s.conf[g][c] || 0;
+        var free = 4 - [1, 2, 3, 4].filter(function (q) { return s.hasPot[g][q]; }).length;
+        cap += Math.min(free, Math.max(0, (c === 'UEFA' ? 2 : 1) - n));
+      });
+      if (need[c] > cap) return false;
+    }
+    return true;
+  }
+
+  function dfs(s, rem, ctx) {
+    if (--ctx.budget <= 0) return false;
+    var lacking = 0, uefaLeft = 0;
+    for (var gi = 0; gi < GROUPS.length; gi++) if (!(s.conf[GROUPS[gi]].UEFA > 0)) lacking++;
+    for (var k = 0; k < rem.length; k++) if (hasUEFA(rem[k])) uefaLeft++;
+    if (lacking > uefaLeft) return false;
+    if (!rem.length) return lacking === 0;
+    if (!matchingPrune(s, rem)) return false;
+    // pick the team with the fewest valid groups
+    var key = memoKey(s, rem);
+    if (ctx.memo.has(key)) return false;
+    var best = -1, bestOpts = null;
+    for (var i = 0; i < rem.length; i++) {
+      var t = rem[i], opts = [];
+      for (var gj = 0; gj < GROUPS.length; gj++) {
+        var g = GROUPS[gj];
+        if (!s.hasPot[g][t.pot] && confOK(s, g, t) && pathOK(s, g, t)) opts.push(g);
+      }
+      if (!opts.length) { ctx.memo.add(key); return false; }
+      if (!bestOpts || opts.length < bestOpts.length) { best = i; bestOpts = opts; }
+      if (opts.length === 1) break;
+    }
+    var team = rem[best];
+    var rest = rem.slice(0, best).concat(rem.slice(best + 1));
+    for (var o = 0; o < bestOpts.length; o++) {
+      var gg = bestOpts[o], p = posFor(gg, team);
+      place(s, gg, team, p);
+      var ok = dfs(s, rest, ctx);
+      unplace(s, gg, team, p);
+      if (ok) { ctx.sol[team.id] = gg; return true; }
+    }
+    ctx.memo.add(key);
+    return false;
+  }
+  // failed-state memo key: which teams are left + each group's filled pots and confs
+  function memoKey(s, rem) {
+    var k = '';
+    for (var i = 0; i < rem.length; i++) k += rem[i].id;
+    for (var gi = 0; gi < GROUPS.length; gi++) {
+      var g = GROUPS[gi], h = s.hasPot[g], c = s.conf[g];
+      k += '|' + (h[1] ? 1 : 0) + (h[2] ? 1 : 0) + (h[3] ? 1 : 0) + (h[4] ? 1 : 0);
+      for (var cc in c) if (c[cc] > 0) k += cc + c[cc];
+    }
+    return k;
+  }
+
+  /* ---------- the draw ---------- */
+  function draw(pots, rng) {
+    var s = newState();
+    var seq = [];
+    var host = pots[1].filter(function (t) { return t.host; })[0];
+    var others = pots[1].filter(function (t) { return !t.host; });
+    var top4 = others.slice().sort(function (x, y) { return x.rank - y.rank; }).slice(0, 4);
+    if (top4.length === 4) {
+      s.partner[top4[0].id] = top4[1].id; s.partner[top4[1].id] = top4[0].id;
+      s.partner[top4[2].id] = top4[3].id; s.partner[top4[3].id] = top4[2].id;
+    }
+    var all = pots[1].concat(pots[2], pots[3], pots[4]);
+    var remaining = all.filter(function (t) { return t !== host; });
+    // pool of known complete assignments consistent with the placements so far
+    var pool = [];
+    function commit(t, g, pos) {
+      place(s, g, t, pos);
+      pool = pool.filter(function (sol) { return !(t.id in sol) || sol[t.id] === g; });
+    }
+    // is (t -> g) part of some complete valid draw? (t already removed from remaining)
+    var byId = {};
+    all.forEach(function (x) { byId[x.id] = x; });
+    // full assignment valid? (placed teams + a completion of the rest)
+    function validFull(sol) {
+      var cc = {};
+      GROUPS.forEach(function (g) { cc[g] = {}; });
+      var add = function (id, g) {
+        byId[id].confs.forEach(function (c) { cc[g][c] = (cc[g][c] || 0) + 1; });
+      };
+      var id;
+      for (id in s.where) add(id, s.where[id]);
+      for (id in sol) if (!(id in s.where)) add(id, sol[id]);
+      for (var gi = 0; gi < GROUPS.length; gi++) {
+        var c = cc[GROUPS[gi]];
+        if (!(c.UEFA >= 1) || c.UEFA > 2) return false;
+        for (var k in c) if (k !== 'UEFA' && c[k] > 1) return false;
+      }
+      for (id in s.partner) {
+        var g1 = s.where[id] || sol[id], g2 = s.where[s.partner[id]] || sol[s.partner[id]];
+        if (PATHWAY[g1] === PATHWAY[g2]) return false;
+      }
+      return true;
+    }
+    function possible(t, g) {
+      var i;
+      for (i = 0; i < pool.length; i++) if (pool[i][t.id] === g) return true;
+      // cheap repair: swap t with the same-pot team that a known solution puts in g
+      for (i = 0; i < pool.length; i++) {
+        var sol = pool[i], from = sol[t.id], u = null;
+        for (var id in sol) {
+          if (sol[id] === g && byId[id].pot === t.pot && !(id in s.where)) { u = id; break; }
+        }
+        if (!u || !from) continue;
+        var cand = Object.assign({}, sol);
+        cand[t.id] = g; cand[u] = from;
+        if (validFull(cand)) { pool.push(cand); return true; }
+        // 3-cycle: t -> g, u -> v's group, v -> t's old group
+        for (var v in sol) {
+          if (v === t.id || v === u || (v in s.where) || byId[v].pot !== t.pot) continue;
+          var c3 = Object.assign({}, sol);
+          c3[t.id] = g; c3[u] = sol[v]; c3[v] = from;
+          if (validFull(c3)) { pool.push(c3); return true; }
+        }
+      }
+      var pos = posFor(g, t);
+      place(s, g, t, pos);
+      var sol = feasible(s, remaining);
+      unplace(s, g, t, pos);
+      if (!sol) return false;
+      sol[t.id] = g;
+      pool.push(sol);
+      if (pool.length > 40) pool.shift();
+      return true;
+    }
+
+    commit(host, 'A', 1);
+    seq.push({ team: host, pot: 1, group: 'A', position: 1, skipped: [], fixed: true });
+
+    // Pot 1: random order, each team into a random group among the valid ones
+    shuffle(others, rng).forEach(function (t) {
+      remaining.splice(remaining.indexOf(t), 1);
+      var cands = GROUPS.filter(function (g) {
+        return !s.hasPot[g][1] && confOK(s, g, t) && pathOK(s, g, t) && possible(t, g);
+      });
+      if (!cands.length) throw new Error('No valid group for ' + t.id);
+      var g = cands[Math.floor(rng() * cands.length)];
+      commit(t, g, 1);
+      seq.push({ team: t, pot: 1, group: g, position: 1, skipped: [], options: cands });
+    });
+
+    // Pots 2-4: random order, first valid group alphabetically
+    [2, 3, 4].forEach(function (p) {
+      shuffle(pots[p], rng).forEach(function (t) {
+        remaining.splice(remaining.indexOf(t), 1);
+        var skipped = [];
+        for (var gi = 0; gi < GROUPS.length; gi++) {
+          var g = GROUPS[gi];
+          if (s.hasPot[g][p]) continue; // this group's slot for the pot is taken
+          if (!confOK(s, g, t)) { skipped.push({ group: g, reason: 'conf' }); continue; }
+          if (!possible(t, g)) { skipped.push({ group: g, reason: 'later' }); continue; }
+          var pos = posFor(g, t);
+          commit(t, g, pos);
+          seq.push({ team: t, pot: p, group: g, position: pos, skipped: skipped });
+          return;
+        }
+        throw new Error('Draw dead-ended at ' + t.id);
+      });
+    });
+
+    var groups = {};
+    GROUPS.forEach(function (g) { groups[g] = s.groups[g].slice(); });
+    return { groups: groups, sequence: seq, groupOf: Object.assign({}, s.where) };
+  }
+
+  /* ---------- knockout helpers ---------- */
+  function pathwayOf(group) { return PATHWAY[group]; }
+  function qfPartnerGroup(group) { return QF_PARTNER[group]; }
+  function fixturesFor(group, position) {
+    return MATCHDAYS.map(function (md, i) {
+      for (var k = 0; k < md.length; k++) {
+        if (md[k][0] === position) return { md: i + 1, opp: md[k][1] };
+        if (md[k][1] === position) return { md: i + 1, opp: md[k][0] };
+      }
+      return null;
+    });
+  }
+
+  /* ---------- Monte Carlo ---------- */
+  // Returns stats for focus team (e.g. 'JPN'). makePots(rng) lets the caller
+  // re-sample uncertain inputs (e.g. play-off paths) on each run.
+  function simulate(makePots, n, seed, focusId) {
+    var rng = mulberry32(seed || 12345);
+    var st = { n: 0, group: {}, opponent: {}, pathwayWith: {}, qfPot1: {}, sameHalfPot1: {},
+               twoUEFA: 0, opponentRankSum: 0 };
+    for (var i = 0; i < n; i++) {
+      var pots = makePots(rng);
+      var r = draw(pots, rng);
+      var fg = r.groupOf[focusId];
+      if (!fg) continue;
+      st.n++;
+      st.group[fg] = (st.group[fg] || 0) + 1;
+      var uefa = 0;
+      r.groups[fg].forEach(function (t) {
+        if (hasUEFA(t)) uefa++;
+        if (t.id === focusId) return;
+        st.opponent[t.id] = (st.opponent[t.id] || 0) + 1;
+        st.opponentRankSum += Math.min(t.rank, 60);
+      });
+      if (uefa >= 2) st.twoUEFA++;
+      var qfG = QF_PARTNER[fg];
+      var q = r.groups[qfG][0];
+      st.qfPot1[q.id] = (st.qfPot1[q.id] || 0) + 1;
+      GROUPS.forEach(function (g) {
+        if (g === fg || PATHWAY[g] !== PATHWAY[fg]) return;
+        var p1 = r.groups[g][0];
+        st.sameHalfPot1[p1.id] = (st.sameHalfPot1[p1.id] || 0) + 1;
+      });
+    }
+    return st;
+  }
+
+  var api = {
+    GROUPS: GROUPS, PATHWAY: PATHWAY, POSITION: POSITION, MATCHDAYS: MATCHDAYS,
+    R16: R16, QF: QF, SF: SF, QF_PARTNER: QF_PARTNER,
+    mulberry32: mulberry32, shuffle: shuffle, buildPots: buildPots, draw: draw,
+    simulate: simulate, pathwayOf: pathwayOf, qfPartnerGroup: qfPartnerGroup,
+    fixturesFor: fixturesFor, hasUEFA: hasUEFA
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DrawEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== stats.js ===== */
+/* generated by precompute.js — do not edit by hand */
+(function(r){var S={"n":50000,"group":{"G":5473,"B":8381,"H":8426,"C":5642,"F":8209,"E":5535,"D":8334},"opponent":{"MEX":10505,"ISL":8361,"MWI":6443,"CMR":6330,"ARG":10204,"NED":8369,"PO":17848,"COL":10358,"NOR":8375,"JAM":6953,"NZL":7938,"DEN":8232,"ITA":8345,"IRL":10995,"CAN":8318,"MAR":6218,"ALG":6208},"opponentByPot":{"2":{"ISL":8361,"NED":8369,"NOR":8375,"DEN":8232,"ITA":8345,"CAN":8318},"3":{"MEX":10505,"ARG":10204,"COL":10358,"NZL":7938,"IRL":10995},"4":{"MWI":6443,"CMR":6330,"PO":17848,"JAM":6953,"MAR":6218,"ALG":6208}},"qfPot1":{"USA":8314,"ENG":8213,"SWE":5588,"GER":8464,"BRA":5642,"FRA":5495,"ESP":8284},"sameHalfPot1":{"BRA":16650,"ENG":24923,"USA":25013,"ESP":24987,"FRA":16567,"SWE":16783,"GER":25077},"twoUEFA":13091,"poAFCblocked":0,"pathway":{"1":16650,"2":33350},"generated":"2026-11-30T20:26:38.168Z","dataVersion":"2026-11-30"};if(typeof module!=='undefined'&&module.exports)module.exports=S;else r.WWC_STATS=S;})(typeof window!=='undefined'?window:this);
+
+</script>
+<script>
+/* ===== app.js ===== */
+/* =====================================================================
+ * 女子W杯2027 組み合わせ抽選シミュレーター — UI logic (QuintupleOneDay)
+ * Loaded after data.js, engine.js, stats.js. No dependencies.
+ *
+ * Sections
+ *   1. Constants and small helpers
+ *   2. Team display info, flags
+ *   3. Draw preparation (seeded, reproducible)
+ *   4. Pots panel / group board rendering
+ *   5. Narration text for each draw step
+ *   6. Playback: animated, step by step, instant
+ *   7. Japan panel
+ *   8. Bracket
+ *   9. Simulation stats (static)
+ *  10. Share, notes, toast
+ *  11. Controls and boot
+ * ===================================================================== */
+
+// Public URL of the site (keep in sync with the OGP tags in index.html).
+const SITE_URL = 'https://quintupleoneday.github.io/wwc2027-draw/';
+
+(function () {
+  'use strict';
+
+  /* ===================================================================
+   * 1. Constants and helpers
+   * =================================================================== */
+  const D = window.WWC_DATA;
+  const E = window.DrawEngine;
+  const STATS = window.WWC_STATS;
+  const GROUPS = E.GROUPS;
+  const TOTAL = 32;
+  const JP = 'JPN';
+  const CIRCLED = ['①', '②', '③'];
+  const CONF_JA = {
+    UEFA: '欧州', AFC: 'アジア', CAF: 'アフリカ',
+    CONCACAF: '北中米カリブ海', CONMEBOL: '南米', OFC: 'オセアニア'
+  };
+  const SPEEDS = { slow: 1.6, normal: 1, fast: 0.4 };
+  // Beat lengths (ms) at 「ふつう」. A full draw averages about 75 s.
+  const T = { host: 1400, reveal: 1000, skip: 1100, place: 1000, jp: 900 };
+  const STAGE_JA = { r16: 'ラウンド16', qf: '準々決勝', sf: '準決勝', final: '決勝' };
+
+  const TEAM = {};
+  D.teams.forEach(function (t) { TEAM[t.id] = t; });
+
+  const $ = function (sel, root) { return (root || document).querySelector(sel); };
+
+  /** Tiny DOM builder: h('div', {class:'x'}, child, [children], 'text') */
+  function h(tag, props) {
+    const n = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        const v = props[k];
+        if (v == null || v === false) return;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else n.setAttribute(k, v === true ? '' : String(v));
+      });
+    }
+    for (let i = 2; i < arguments.length; i++) append(n, arguments[i]);
+    return n;
+  }
+  function append(n, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { append(n, x); }); return; }
+    n.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function pct(c, n) { return (c / n * 100).toFixed(1) + '%'; }
+  function groupsOfPathway(p) { return GROUPS.filter(function (g) { return E.PATHWAY[g] === p; }); }
+
+  /* ===================================================================
+   * Runtime state
+   * =================================================================== */
+  const S = {
+    seed: 0, paths: null, pots: null, result: null,
+    info: {},          // team id -> display info
+    snaps: [],         // snaps[i] = {group: [teams]} before step i
+    placed: 0,         // number of sequence steps already shown on the board
+    status: 'idle',    // idle | running | step | done
+    speed: 'normal',
+    timer: null, token: 0,
+    fromUrl: false
+  };
+  const els = {};      // cached DOM nodes
+  const potEl = {};    // team id -> pot list item
+  const slotEl = {};   // 'E1' -> slot li
+  const cardEl = {};   // 'E' -> card
+
+  /* ===================================================================
+   * 2. Team display info and flags
+   * =================================================================== */
+  /** Display info for an engine pot item (real team or play-off placeholder). */
+  function makeInfo(t) {
+    if (t.placeholder) {
+      const idx = S.paths.findIndex(function (p) { return p.id === t.id; });
+      const p = S.paths[idx];
+      return {
+        id: t.id, placeholder: true, pot: t.pot, confs: t.confs.slice(), rank: null,
+        name: 'プレーオフ勝者' + CIRCLED[idx],
+        sub: '(仮) ' + p.seed.ja + ' or ' + p.other.ja,
+        flag: null, badge: 'PO', provisional: true, host: false, jp: false
+      };
+    }
+    const d = TEAM[t.id];
+    return {
+      id: t.id, placeholder: false, pot: t.pot, confs: [d.conf], rank: d.rank,
+      name: d.ja, sub: null, flag: d.flag, badge: d.id,
+      provisional: d.status === 'P', host: d.host, jp: d.id === JP
+    };
+  }
+  /** Info for ids used by the static stats (real team ids or 'PO'). */
+  function staticInfo(id) {
+    if (id === 'PO') return { id: 'PO', name: 'プレーオフ勝者（①〜③のいずれか）', flag: null, badge: 'PO', placeholder: true };
+    const d = TEAM[id];
+    return { id: id, name: d.ja, flag: d.flag, badge: d.id, rank: d.rank, confs: [d.conf], jp: id === JP };
+  }
+
+  /** Flag image in a fixed-size box (no layout shift). Falls back to a text badge. */
+  function flagEl(inf, size) {
+    const dims = size === 'lg' ? [36, 27] : size === 'sm' ? [18, 14] : [24, 18];
+    const box = h('span', { class: 'flag' + (size ? ' ' + size : '') });
+    function badge() { box.classList.add('badge'); box.textContent = inf.badge; }
+    if (inf.flag) {
+      const img = h('img', {
+        src: 'https://flagcdn.com/w40/' + inf.flag + '.png',
+        srcset: 'https://flagcdn.com/w80/' + inf.flag + '.png 2x',
+        loading: 'lazy', width: dims[0], height: dims[1], alt: ''
+      });
+      img.onerror = function () { clear(box); badge(); };
+      box.appendChild(img);
+    } else {
+      badge();
+    }
+    return box;
+  }
+  function pill(inf) {
+    return h('span', { class: 'nm-pill' }, flagEl(inf, 'sm'), inf.name);
+  }
+
+  /* ===================================================================
+   * 3. Draw preparation — one seed reproduces everything
+   * =================================================================== */
+  function prepare(seed) {
+    const rng = E.mulberry32(seed);
+    const paths = D.samplePlayoffPaths(rng);            // same rng, same order, every time
+    const inp = D.engineInput(paths);
+    const pots = E.buildPots(inp.teams, inp.placeholders);
+    const result = E.draw(pots, rng);
+    S.seed = seed; S.paths = paths; S.pots = pots; S.result = result;
+    S.info = {};
+    [1, 2, 3, 4].forEach(function (p) {
+      pots[p].forEach(function (t) { S.info[t.id] = makeInfo(t); });
+    });
+    // group contents before each step (for skip reasons)
+    S.snaps = [];
+    const cur = {};
+    GROUPS.forEach(function (g) { cur[g] = []; });
+    result.sequence.forEach(function (st, i) {
+      const snap = {};
+      GROUPS.forEach(function (g) { snap[g] = cur[g].slice(); });
+      S.snaps[i] = snap;
+      cur[st.group].push(st.team);
+    });
+  }
+  function randomSeed() { return Math.floor(Math.random() * 1e9); }
+  /** Prepare a seed; if the engine ever fails on it, try fresh random seeds. */
+  function safePrepare(seed) {
+    let s = seed, tries = 0;
+    for (;;) {
+      try { prepare(s); return s === seed; } catch (err) {
+        if (++tries > 8) throw err;
+        s = randomSeed();
+      }
+    }
+  }
+  function seedFromUrl() {
+    try {
+      const v = new URLSearchParams(window.location.search).get('seed');
+      if (v && /^\d{1,10}$/.test(v) && Number(v) <= 4294967295) return Number(v);
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  /* ===================================================================
+   * 4. Pots panel and group board
+   * =================================================================== */
+  function renderPots() {
+    const grid = els.potsGrid;
+    clear(grid);
+    Object.keys(potEl).forEach(function (k) { delete potEl[k]; });
+    [1, 2, 3, 4].forEach(function (p) {
+      const ul = h('ul');
+      S.pots[p].forEach(function (t) {
+        const inf = S.info[t.id];
+        const meta = h('span', { class: 'pt-meta' });
+        if (inf.rank != null) meta.appendChild(h('span', { class: 'rk', text: inf.rank + '位' }));
+        inf.confs.forEach(function (c) { meta.appendChild(h('span', { class: 'chip', text: c })); });
+        if (inf.host) meta.appendChild(h('span', { class: 'tag host', text: '開催国' }));
+        if (inf.provisional) meta.appendChild(h('span', { class: 'tag prov', text: '暫定' }));
+        const li = h('li', { class: 'pt' + (inf.jp ? ' jp' : ''), 'data-id': t.id },
+          flagEl(inf),
+          h('span', { class: 'pt-main' },
+            h('span', { class: 'pt-name', text: inf.name }),
+            meta,
+            inf.sub ? h('span', { class: 'pt-sub', text: inf.sub }) : null));
+        potEl[t.id] = li;
+        ul.appendChild(li);
+      });
+      grid.appendChild(h('div', { class: 'pot', 'data-pot': p },
+        h('div', { class: 'pot-h' }, h('i', { class: 'potdot p' + p, text: p }), 'POT ' + p),
+        ul));
+    });
+    els.potsLead.textContent = '数字はFIFAランキング順位（' + D.rankingDate + '発表）。「暫定」は出場や順位が確定していないチームです。';
+  }
+
+  function potAt(g, pos) {
+    if (pos === 1) return 1;
+    return [2, 3, 4].filter(function (p) { return E.POSITION[g][p] === pos; })[0];
+  }
+  function buildBoard() {
+    clear(els.boardGrid);
+    GROUPS.forEach(function (g) {
+      const pw = E.PATHWAY[g];
+      const ul = h('ul', { class: 'slots' });
+      [1, 2, 3, 4].forEach(function (pos) {
+        const pot = potAt(g, pos);
+        const li = h('li', { class: 'slot empty-slot', 'data-g': g, 'data-pos': pos },
+          h('span', { class: 'slot-id', text: g + pos }),
+          h('span', { class: 'slot-body' }, h('span', { class: 'slot-name ph', text: '– – –' })),
+          h('i', { class: 'potdot p' + pot, title: 'ポット' + pot, text: pot }));
+        slotEl[g + pos] = li;
+        ul.appendChild(li);
+      });
+      const card = h('article', { class: 'gcard', 'aria-label': 'グループ' + g },
+        h('div', { class: 'gcard-h' },
+          h('span', { class: 'gletter', text: g }),
+          h('span', { class: 'tag path' + pw, text: 'パスウェイ' + pw })),
+        ul);
+      cardEl[g] = card;
+      els.boardGrid.appendChild(card);
+    });
+  }
+
+  function markDrawn(team) {
+    const li = potEl[team.id];
+    if (li) { li.classList.add('drawn'); li.classList.remove('now'); }
+  }
+  function activePot(pot) {
+    Array.prototype.forEach.call(document.querySelectorAll('.pot'), function (p) {
+      p.style.borderColor = Number(p.getAttribute('data-pot')) === pot ? 'var(--gold)' : '';
+    });
+  }
+  function setNow(team) {
+    Object.keys(potEl).forEach(function (k) { potEl[k].classList.remove('now'); });
+    const li = potEl[team.id];
+    if (li) li.classList.add('now');
+    activePot(team.pot);
+  }
+  function fillSlot(st, animate) {
+    const li = slotEl[st.group + st.position];
+    const inf = S.info[st.team.id];
+    const body = $('.slot-body', li);
+    clear(body);
+    body.appendChild(flagEl(inf));
+    body.appendChild(h('span', { class: 'slot-name', text: inf.name }));
+    if (inf.placeholder) body.appendChild(h('span', { class: 'tag prov', text: '暫定', title: inf.sub }));
+    li.classList.remove('empty-slot', 'land', 'pulse');
+    li.setAttribute('aria-label', st.group + st.position + ' ' + inf.name);
+    if (inf.jp) {
+      li.classList.add('jp');
+      cardEl[st.group].classList.add('has-jp');
+    }
+    if (animate && !reducedMotion()) {
+      void li.offsetWidth;                       // restart the animation
+      li.classList.add('land');
+      if (inf.jp) li.classList.add('pulse');
+    }
+  }
+  function hl(g, kind) { cardEl[g].classList.add('hl-' + kind); }
+  function clearHighlights() {
+    GROUPS.forEach(function (g) { cardEl[g].classList.remove('hl-skip', 'hl-target'); });
+  }
+
+  function resetBoard() {
+    GROUPS.forEach(function (g) {
+      cardEl[g].classList.remove('has-jp', 'hl-skip', 'hl-target');
+      [1, 2, 3, 4].forEach(function (pos) {
+        const li = slotEl[g + pos];
+        li.className = 'slot empty-slot';
+        li.removeAttribute('aria-label');
+        const body = $('.slot-body', li);
+        clear(body);
+        body.appendChild(h('span', { class: 'slot-name ph', text: '– – –' }));
+      });
+    });
+    Object.keys(potEl).forEach(function (k) { potEl[k].classList.remove('drawn', 'now'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.pot'), function (p) { p.style.borderColor = ''; });
+    showSpot(null);
+    S.placed = 0;
+    renderResultsEmpty();
+    updateShare(false);
+  }
+
+  /* spotlight card next to the narration */
+  function showSpot(inf, pot) {
+    const spot = els.spot;
+    clear(els.spotFlag);
+    if (!inf) {
+      els.spotPot.textContent = 'DRAW';
+      els.spotName.textContent = '';
+      return;
+    }
+    els.spotPot.textContent = 'POT ' + pot;
+    els.spotFlag.appendChild(flagEl(inf, 'lg'));
+    els.spotName.textContent = inf.name;
+    if (!reducedMotion()) {
+      spot.classList.remove('pop'); void spot.offsetWidth; spot.classList.add('pop');
+    }
+  }
+
+  /* ===================================================================
+   * 5. Narration text
+   * =================================================================== */
+  function setNarration(main, note, goLink) {
+    const box = els.narration;
+    clear(box);
+    box.appendChild(h('p', { class: 'narr-main', text: main }));
+    if (note) box.appendChild(h('p', { class: 'narr-note', text: note }));
+    if (goLink) box.appendChild(h('p', { class: 'narr-go' }, h('a', { class: 'btn primary', href: '#japan' }, '日本の行方を見る')));
+  }
+
+  /** Why group `g` could not take `team` at this point of the draw. */
+  function clashReason(team, g, before) {
+    const members = before[g];
+    for (let i = 0; i < team.confs.length; i++) {
+      const c = team.confs[i];
+      const same = members.filter(function (m) { return m.confs.indexOf(c) !== -1; });
+      if (same.length >= (c === 'UEFA' ? 2 : 1)) {
+        const lead = team.placeholder ? 'プレーオフ勝者は' + CONF_JA[c] + '勢になる可能性があり、' : '';
+        if (c === 'UEFA') return lead + '欧州勢が既に2チームいるため';
+        const m = S.info[same[0].id];
+        return lead + CONF_JA[c] + '勢の' + (m.placeholder ? '可能性があるプレーオフ勝者（' + m.name + '）が' : m.name + 'が') + '既にいるため';
+      }
+    }
+    return '同じ大陸連盟のチームがいるため';
+  }
+
+  /** Everything the narration needs for step i. */
+  function describe(i) {
+    const st = S.result.sequence[i];
+    const inf = S.info[st.team.id];
+    const d = { i: i, st: st, inf: inf, skips: [], reveal: '', revealNote: '', place: '', dest: '', note: '' };
+    d.dest = 'グループ' + st.group + '（' + st.group + st.position + '）';
+    if (st.fixed) {
+      d.reveal = '開催国' + inf.name + '！';
+      d.place = 'グループ' + st.group + 'の1位（' + st.group + '1）に固定です';
+      d.note = '残りのポット1のチームは、条件を満たすグループにランダムで入ります。';
+      return d;
+    }
+    d.reveal = 'ポット' + st.pot + 'から… ' + inf.name + '！';
+    if (st.pot === 1) {
+      d.place = 'ポット1のチームは位置1に入ります → グループ' + st.group + '！';
+      const lines = ['グループ' + st.group + 'はパスウェイ' + E.PATHWAY[st.group] + 'です。'];
+      if (st.options && st.options.length) {
+        lines.push('入れるグループは ' + st.options.join('・') + ' の' + st.options.length + 'つ。');
+      }
+      const top = topFour();
+      const k = top.indexOf(st.team.id);
+      if (k !== -1) {
+        const partner = top[k ^ 1];
+        lines.push('ランキング上位の2チームは別のパスウェイへ（' + S.info[st.team.id].name + 'と' + S.info[partner].name + '）。');
+      }
+      d.note = lines.join('\n');
+      return d;
+    }
+    d.place = d.dest + 'に決定！';
+    const before = S.snaps[i];
+    st.skipped.forEach(function (sk, n) {
+      const next = n + 1 < st.skipped.length ? st.skipped[n + 1].group : st.group;
+      const reason = sk.reason === 'later'
+        ? 'ここに入ると残りの抽選が成立しなくなるため'
+        : clashReason(st.team, sk.group, before);
+      d.skips.push({ group: sk.group, text: 'グループ' + sk.group + 'は' + reason + 'スキップ → グループ' + next + 'へ' });
+    });
+    return d;
+  }
+  /** Pot 1 non-host teams ranked 1-4 (pairs: [0,1] and [2,3] go to opposite pathways). */
+  function topFour() {
+    return S.pots[1].filter(function (t) { return !t.host; })
+      .slice().sort(function (a, b) { return a.rank - b.rank; })
+      .slice(0, 4).map(function (t) { return t.id; });
+  }
+
+  /* ===================================================================
+   * 6. Playback
+   * =================================================================== */
+  function stopTimers() {
+    S.token++;
+    if (S.timer) { clearTimeout(S.timer); S.timer = null; }
+  }
+
+  /** Show step i completely (no animation), as in step mode and instant mode. */
+  function applyStep(i, animate) {
+    const d = describe(i);
+    clearHighlights();
+    markDrawn(d.st.team);
+    fillSlot(d.st, animate);
+    S.placed = i + 1;
+    return d;
+  }
+
+  function startAnimated() {
+    S.fromUrl = false;
+    if (S.status === 'done') { stopTimers(); resetBoard(); }
+    if (reducedMotion()) { instantAll(); return; }
+    S.status = 'running';
+    updateControls();
+    playStep();
+  }
+  function playStep() {
+    const token = S.token;
+    if (S.placed >= TOTAL) { finish('anim'); return; }
+    const i = S.placed;
+    const d = describe(i);
+    const k = SPEEDS[S.speed];
+    const beats = [];
+    beats.push({
+      dur: d.st.fixed ? T.host : T.reveal,
+      run: function () {
+        clearHighlights();
+        setNow(d.st.team);
+        showSpot(d.inf, d.st.pot);
+        setNarration(d.reveal, '');
+      }
+    });
+    d.skips.forEach(function (sk) {
+      beats.push({ dur: T.skip, run: function () { clearHighlights(); hl(sk.group, 'skip'); setNarration(sk.text, ''); } });
+    });
+    beats.push({
+      dur: T.place + (d.inf.jp ? T.jp : 0),
+      run: function () {
+        clearHighlights();
+        hl(d.st.group, 'target');
+        markDrawn(d.st.team);
+        fillSlot(d.st, true);
+        S.placed = i + 1;
+        setNarration(d.place, d.note);
+        updateControls();
+      }
+    });
+    let b = 0;
+    (function next() {
+      if (token !== S.token) return;
+      if (b >= beats.length) { clearHighlights(); playStep(); return; }
+      const beat = beats[b++];
+      beat.run();
+      S.timer = setTimeout(next, Math.round(beat.dur * k));
+    })();
+  }
+
+  /** 「1チームずつ」: pause the animation if it is running, otherwise advance one team. */
+  function onStep() {
+    S.fromUrl = false;
+    if (S.status === 'running') {                       // pause: finish the team in flight
+      stopTimers();
+      clearHighlights();
+      if (S.placed < TOTAL) {
+        // the team being drawn is revealed but not placed yet: place it now
+        const inFlight = S.result.sequence[S.placed];
+        const li = potEl[inFlight.team.id];
+        if (li && li.classList.contains('now')) {
+          const d = applyStep(S.placed, false);
+          showSpot(d.inf, d.st.pot);
+          narrateStep(d);
+        }
+      }
+      if (S.placed >= TOTAL) { finish('step'); return; }
+      S.status = 'step';
+      updateControls();
+      return;
+    }
+    if (S.status === 'done') { stopTimers(); resetBoard(); }
+    S.status = 'step';
+    const i = S.placed;
+    const d = applyStep(i, true);
+    activePot(d.st.pot);
+    showSpot(d.inf, d.st.pot);
+    narrateStep(d);
+    if (S.placed >= TOTAL) { finish('step'); return; }
+    updateControls();
+  }
+  function narrateStep(d) {
+    const main = d.reveal + ' → ' + (d.st.fixed ? d.place : d.dest + 'に決定！');
+    const lines = d.skips.map(function (s) { return s.text; });
+    if (d.note) lines.push(d.note);
+    setNarration(main, lines.join('\n'));
+  }
+
+  /** 「結果だけ見る」: fill the rest of the draw at once. */
+  function instantAll() {
+    stopTimers();
+    for (let i = S.placed; i < TOTAL; i++) applyStep(i, false);
+    finish('instant');
+  }
+
+  function finish(how) {
+    clearHighlights();
+    S.status = 'done';
+    S.placed = TOTAL;
+    const g = S.result.groupOf[JP];
+    const opp = jpOpponents().map(function (o) { return o.inf.name; });
+    renderJapan();
+    renderBracket();
+    updateShare(true);
+    updateControls();
+    if (S.fromUrl && how === 'instant') {
+      setNarration('共有された抽選番号 #' + S.seed + ' の結果です。日本はグループ' + g + '！',
+        '相手は' + opp.join('、') + '。\n最初から見るには「抽選スタート」、新しい抽選は「もう一度」を押してください。', true);
+    } else if (how === 'step') {
+      const cur = els.narration.querySelector('.narr-main');
+      const note = els.narration.querySelector('.narr-note');
+      const lines = (note ? note.textContent + '\n' : '') + '抽選完了！ 日本はグループ' + g + '、相手は' + opp.join('、') + '。';
+      setNarration(cur ? cur.textContent : '抽選完了！', lines, true);
+    } else {
+      setNarration('抽選完了！ 日本はグループ' + g + 'に入りました。', '対戦相手は' + opp.join('、') + '。', true);
+    }
+    // the Japan row gets one more soft pulse when the result appears at once
+    if (how === 'instant' && !reducedMotion()) {
+      const li = slotEl[g + '1'];
+      li.classList.remove('pulse'); void li.offsetWidth; li.classList.add('pulse');
+    }
+    if (how === 'instant' && !S.fromUrl && window.innerWidth < 1024 && els.board.scrollIntoView) {
+      els.board.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  /* ===================================================================
+   * 7. Japan panel
+   * =================================================================== */
+  function renderResultsEmpty() {
+    clear(els.japanBody);
+    els.japanBody.appendChild(h('p', { class: 'empty', text: '抽選が終わると、日本の対戦相手と試合日程、勝ち上がりルートがここに表示されます。' }));
+    clear(els.bracketBody);
+    els.bracketBody.appendChild(h('p', { class: 'empty', text: '抽選が終わると、決勝までのトーナメント表が表示されます。' }));
+  }
+  function p1(g) { return S.result.groups[g][0]; }
+  function p2(g) { return S.result.groups[g].filter(function (t) { return t.pot === 2; })[0]; }
+  function nameOf(t) { return S.info[t.id].name; }
+
+  function jpOpponents() {
+    const g = S.result.groupOf[JP];
+    return E.fixturesFor(g, 1).map(function (f) {
+      const t = S.result.groups[g][f.opp - 1];
+      return { md: f.md, pos: f.opp, team: t, inf: S.info[t.id], date: D.pos1Dates[g][f.md - 1] };
+    });
+  }
+  /** Text for a bracket slot such as '1D' or '2B'. */
+  function slotText(slot, withHint) {
+    const place = slot.charAt(0), g = slot.charAt(1);
+    if (place === '1') {
+      // Japan's own group: if Japan is not 1st, the winner is someone else
+      if (S.result && S.result.groupOf[JP] === g) return g + '組1位';
+      return g + '組1位（ポット1は' + nameOf(p1(g)) + '）';
+    }
+    return g + '組2位' + (withHint ? '（ポット2は' + nameOf(p2(g)) + '）' : '');
+  }
+  function slotsUnder(m) {
+    const r = E.R16.filter(function (x) { return x.m === m; })[0];
+    if (r) return [r.a, r.b];
+    const q = E.QF.concat(E.SF).filter(function (x) { return x.m === m; })[0];
+    return slotsUnder(q.a).concat(slotsUnder(q.b));
+  }
+  /** Route of the team finishing `place` (1 or 2) in group g: matches, opponents. */
+  function routeOf(g, place) {
+    const slot = place + g;
+    const r16 = E.R16.filter(function (r) { return r.a === slot || r.b === slot; })[0];
+    const oppSlot = r16.a === slot ? r16.b : r16.a;
+    const qf = E.QF.filter(function (q) { return q.a === r16.m || q.b === r16.m; })[0];
+    const qfOther = qf.a === r16.m ? qf.b : qf.a;
+    const sf = E.SF.filter(function (s) { return s.a === qf.m || s.b === qf.m; })[0];
+    const sfOther = sf.a === qf.m ? sf.b : sf.a;
+    const otherSf = E.SF.filter(function (s) { return s !== sf; })[0];
+    return {
+      place: place, r16: r16, oppSlot: oppSlot, qf: qf, sf: sf,
+      qfOpp: slotsUnder(qfOther), sfOpp: slotsUnder(sfOther), finalOpp: slotsUnder(otherSf.m),
+      pathway: r16.path
+    };
+  }
+  /** The best-ranked real team in the draw (rank 1). */
+  function topRanked() {
+    let best = null;
+    [1, 2, 3, 4].forEach(function (p) {
+      S.pots[p].forEach(function (t) { if (!t.placeholder && (!best || t.rank < best.rank)) best = t; });
+    });
+    return best;
+  }
+
+  function callout(text, small, green) {
+    return h('div', { class: 'callout' + (green ? ' green' : '') },
+      h('span', { class: 'ic', 'aria-hidden': 'true' }, '◆'),
+      h('div', null, text, small ? h('small', { text: small }) : null));
+  }
+
+  function routeCard(g, route) {
+    const first = route.place === 1;
+    const when = function (m) { return 'M' + m + ' ・ ' + D.knockout[m]; };
+    const list = function (slots, hint) { return slots.map(function (s) { return slotText(s, hint); }).join('、'); };
+    const ones = function (slots) { return slots.filter(function (s) { return s.charAt(0) === '1'; }).map(function (s) { return slotText(s, false); }); };
+    const pg = groupsOfPathway(route.pathway).join('・');
+    return h('div', { class: 'route' + (first ? ' first' : '') },
+      h('div', { class: 'route-h' },
+        first ? 'グループ1位で通過した場合' : 'グループ2位で通過した場合',
+        h('span', { class: 'tag path' + route.pathway, text: 'パスウェイ' + route.pathway + '（' + pg + '）' })),
+      h('div', { class: 'rt' },
+        h('div', { class: 'rt-stage' }, h('b', { text: STAGE_JA.r16 }), h('span', { text: when(route.r16.m) })),
+        h('div', { class: 'rt-opp' }, route.place + '位通過なら' + slotText(route.oppSlot, true) + 'と')),
+      h('div', { class: 'rt' },
+        h('div', { class: 'rt-stage' }, h('b', { text: STAGE_JA.qf }), h('span', { text: when(route.qf.m) })),
+        h('div', { class: 'rt-opp' }, h('span', { class: 'mu', text: '準々決勝で当たりうる相手: ' }), list(route.qfOpp, false) + 'のいずれか')),
+      h('div', { class: 'rt' },
+        h('div', { class: 'rt-stage' }, h('b', { text: STAGE_JA.sf }), h('span', { text: when(route.sf.m) })),
+        h('div', { class: 'rt-opp' }, h('span', { class: 'mu', text: '当たりうる相手: ' }), list(route.sfOpp, false) + 'のいずれか')),
+      h('div', { class: 'rt' },
+        h('div', { class: 'rt-stage' }, h('b', { text: STAGE_JA.final }), h('span', { text: when(64) })),
+        h('div', { class: 'rt-opp' }, h('span', { class: 'mu', text: '当たりうる相手: ' }), ones(route.finalOpp).join('、') + 'のいずれか（各組1位が勝ち上がった場合）')));
+  }
+
+  function renderJapan() {
+    const g = S.result.groupOf[JP];
+    const pw = E.PATHWAY[g];
+    const body = els.japanBody;
+    clear(body);
+
+    body.appendChild(h('div', { class: 'jp-head' },
+      h('div', { class: 'jp-letter', text: g, 'aria-hidden': 'true' }),
+      h('div', null,
+        h('h3', null, '日本は', h('em', { text: 'グループ' + g }), 'に入りました'),
+        h('p', { text: 'パスウェイ' + pw + '（' + groupsOfPathway(pw).join('・') + '組）｜抽選番号 #' + S.seed }))));
+
+    // special callouts
+    const co = h('div', { class: 'callouts' });
+    const brazilPath = E.PATHWAY[S.result.groupOf.BRA];
+    if (g === 'C') {
+      co.appendChild(callout('ブラジルと準々決勝（' + D.knockout[57].split(' ').slice(1).join(' ') + '）で当たる可能性',
+        '日本がC組1位、ブラジルがA組1位で勝ち上がった場合（M57）', true));
+    }
+    if (pw === brazilPath) {
+      co.appendChild(callout('開催国ブラジルと同じ山', 'グループ1位通過ルートでの話です。2位通過だと反対側の山に入ります。', true));
+    }
+    const uefaCount = S.result.groups[g].filter(E.hasUEFA).length;
+    if (uefaCount >= 2) co.appendChild(callout('欧州勢2チームの組', 'プレーオフ勝者が欧州勢になる場合も含みます。'));
+    const top = topRanked();
+    if (top.id !== JP && E.PATHWAY[S.result.groupOf[top.id]] === pw) {
+      co.appendChild(callout('世界ランク1位の' + nameOf(top) + 'と同じ山', 'グループ1位通過ルートでの話です。'));
+    }
+    if (co.childNodes.length) body.appendChild(co);
+
+    // opponents + dates
+    body.appendChild(h('h3', { class: 'sub-h', text: 'グループステージの対戦相手と日程' }));
+    const fx = h('div', { class: 'fixtures' });
+    jpOpponents().forEach(function (o) {
+      const inf = o.inf;
+      fx.appendChild(h('div', { class: 'fx' },
+        h('div', { class: 'fx-md' }, '第', h('b', { text: o.md }), '戦'),
+        h('div', { class: 'fx-opp' },
+          flagEl(inf, 'lg'),
+          h('span', { class: 'nm', text: inf.name }),
+          inf.rank != null ? h('span', { class: 'rk', text: 'FIFA ' + inf.rank + '位' }) : null,
+          inf.confs.map(function (c) { return h('span', { class: 'chip', text: c }); }),
+          inf.provisional ? h('span', { class: 'tag prov', text: '暫定' }) : null,
+          inf.sub ? h('span', { class: 'pt-sub', text: inf.sub }) : null),
+        h('div', { class: 'fx-date', text: o.date })));
+    });
+    body.appendChild(fx);
+    body.appendChild(h('p', { class: 'group-line', text: 'グループ' + g + ': ' + S.result.groups[g].map(function (t, i) { return nameOf(t) + '（' + g + (i + 1) + '）'; }).join('、') }));
+
+    // knockout routes
+    body.appendChild(h('h3', { class: 'sub-h', text: '決勝トーナメントの道のり' }));
+    body.appendChild(h('div', { class: 'routes' }, routeCard(g, routeOf(g, 1)), routeCard(g, routeOf(g, 2))));
+
+    // pot-1 teams by pathway
+    const same = groupsOfPathway(pw).filter(function (x) { return x !== g; }).map(function (x) { return slotText('1' + x, false); });
+    const other = groupsOfPathway(pw === 1 ? 2 : 1).map(function (x) { return slotText('1' + x, false); });
+    const qfG = E.QF_PARTNER[g];
+    body.appendChild(h('h3', { class: 'sub-h', text: 'ポット1の山分け（各組1位で勝ち上がった場合）' }));
+    body.appendChild(h('div', { class: 'p1map' },
+      h('p', { class: 'rt-opp' }, h('span', { class: 'mu', text: '準々決勝で当たりうる相手: ' }), slotText('1' + qfG, false)),
+      h('p', { class: 'rt-opp' }, h('span', { class: 'mu', text: '同じ山（準決勝までに当たりうる）: ' }), same.join('、')),
+      h('p', { class: 'rt-opp' }, h('span', { class: 'mu', text: '反対側の山（当たるなら決勝）: ' }), other.join('、'))));
+    body.appendChild(h('p', { class: 'note-s', text: '2位通過のチームは反対側の山に回ります。「ポット1は〜」「ポット2は〜」は各組のポット1・ポット2のチームを示したもので、順位の予想ではありません。試合日は公表日程に基づき、同じ節で2試合の日付が異なる場合は併記しています。' }));
+  }
+
+  /* ===================================================================
+   * 8. Bracket
+   * =================================================================== */
+  function renderBracket() {
+    const g = S.result.groupOf[JP];
+    const route = routeOf(g, 1);
+    const jpRoute = {};
+    jpRoute[route.r16.m] = jpRoute[route.qf.m] = jpRoute[route.sf.m] = jpRoute[64] = true;
+
+    function line(label, inf, extra) {
+      return h('div', { class: 'ln' + (extra ? ' ' + extra : '') },
+        h('span', { class: 'ln-team' }, flagEl(inf, 'sm'), h('span', { class: 't', text: label })));
+    }
+    function winLine(m) {
+      return h('div', { class: 'ln win' }, h('span', { class: 'ln-team' }, h('span', { class: 't', text: 'M' + m + 'の勝者' })));
+    }
+    function matchBox(kind, m, lines) {
+      const when = (D.knockout[m] || '').split(' ');
+      return h('div', { class: 'match' + (jpRoute[m] ? ' jp' : ''), 'data-m': m },
+        h('div', { class: 'm-head' },
+          h('span', { class: 'm-no', text: 'M' + m }),
+          h('span', { class: 'm-stage', text: STAGE_JA[kind] }),
+          h('span', { class: 'm-when', text: when.join(' ') })),
+        lines);
+    }
+    function node(kind, m, kids, lines) {
+      const n = h('div', { class: 'node ' + kind + (jpRoute[m] ? ' jp' : ''), 'data-m': m });
+      if (kids && kids.length) n.appendChild(h('div', { class: 'kids' }, kids));
+      n.appendChild(matchBox(kind, m, lines));
+      return n;
+    }
+    function r16Node(m) {
+      const r = E.R16.filter(function (x) { return x.m === m; })[0];
+      const ga = r.a.charAt(1), gb = r.b.charAt(1);
+      const A = p1(ga), B = p2(gb);
+      return node('r16', m, null, [
+        line(ga + '組1位（ポット1は' + S.info[A.id].name + '）', S.info[A.id], S.info[A.id].jp ? 'me' : ''),
+        line(gb + '組2位（ポット2は' + S.info[B.id].name + '）', S.info[B.id], 'prov')
+      ]);
+    }
+    function qfNode(q) {
+      return node('qf', q.m, [r16Node(q.a), r16Node(q.b)], [winLine(q.a), winLine(q.b)]);
+    }
+    function sfNode(s) {
+      const qa = E.QF.filter(function (x) { return x.m === s.a; })[0];
+      const qb = E.QF.filter(function (x) { return x.m === s.b; })[0];
+      return node('sf', s.m, [qfNode(qa), qfNode(qb)], [winLine(s.a), winLine(s.b)]);
+    }
+    const sf1 = E.SF[0], sf2 = E.SF[1];
+    const fin = h('div', { class: 'bk-final' + (jpRoute[64] ? ' jp' : '') },
+      h('div', { class: 'bk-title bk-title-final', text: '決勝' }),
+      matchBox('final', 64, [winLine(sf1.m), winLine(sf2.m)]),
+      h('p', { class: 'bk-third', text: '3位決定戦 M63 ・ ' + D.knockout[63] }));
+
+    const bk = h('div', { class: 'bk' },
+      h('div', { class: 'bk-side left' }, h('div', { class: 'bk-title' }, h('span', { class: 'tag path1', text: 'パスウェイ1' }), 'A・C・E・G組の1位が進む山'), sfNode(sf1)),
+      fin,
+      h('div', { class: 'bk-side right' }, h('div', { class: 'bk-title' }, h('span', { class: 'tag path2', text: 'パスウェイ2' }), 'B・D・F・H組の1位が進む山'), sfNode(sf2)));
+
+    clear(els.bracketBody);
+    els.bracketBody.appendChild(bk);
+    els.bracketBody.appendChild(h('p', { class: 'bk-legend' },
+      h('span', { class: 'gold-line', 'aria-hidden': 'true' }),
+      '金色の線は、日本がグループ1位で勝ち上がった場合のルートです。各組の枠には、そのグループのポット1・ポット2のチームを表示しています（順位の予想ではありません）。'));
+  }
+
+  /* ===================================================================
+   * 9. Simulation stats (static; independent of the current draw)
+   * =================================================================== */
+  function hbars(rows, opts) {
+    // rows: [{inf, count, hi}] -- bar width is proportional to the value within the chart
+    const n = STATS.n;
+    const max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat([1]));
+    const ul = h('ul', { class: 'hbars' });
+    rows.forEach(function (r) {
+      ul.appendChild(h('li', { class: 'hb' + (r.hi ? ' hi' : '') },
+        h('span', { class: 'lab' }, flagEl(r.inf, 'sm'), h('span', { class: 't', text: r.inf.name })),
+        h('span', { class: 'track', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (r.count / max * 100).toFixed(1) + '%' })),
+        h('span', { class: 'val', text: pct(r.count, n) })));
+    });
+    return ul;
+  }
+  function sortedRows(counts, hiId) {
+    return Object.keys(counts).map(function (id) {
+      return { inf: staticInfo(id), count: counts[id], hi: id === hiId };
+    }).sort(function (a, b) { return b.count - a.count; });
+  }
+  function nLabel(n) {
+    if (n >= 10000 && n % 10000 === 0) return (n / 10000) + '万回';
+    return n.toLocaleString('ja-JP') + '回';
+  }
+
+  function renderStats() {
+    const body = $('#stats-body');
+    clear(body);
+    if (!STATS || !STATS.n) {
+      body.appendChild(h('p', { class: 'empty', text: 'シミュレーションデータを読み込めませんでした。' }));
+      return;
+    }
+    const n = STATS.n;
+    $('#stats-h').textContent = nLabel(n) + 'シミュレーションで見る日本の運命';
+    body.appendChild(h('p', { class: 'lead', text: 'この抽選ロジックで' + nLabel(n) + '、日本の入る組と対戦相手を数えました。1回ごとに、大陸間プレーオフの出場国・組み合わせも抽選して仮定しています。' }));
+
+    // headline tiles
+    const brazilSame = STATS.sameHalfPot1.BRA || 0;
+    const poSame = (STATS.opponentByPot && STATS.opponentByPot[4] && STATS.opponentByPot[4].PO) || 0;
+    body.appendChild(h('div', { class: 'tiles' },
+      h('div', { class: 'tile' }, h('p', { class: 'k', text: 'ブラジルと同じ山（パスウェイ1）に入る確率' }), h('p', { class: 'v', text: pct(brazilSame, n) }), h('p', { class: 's', text: '日本がC組なら準々決勝、E・G組なら準決勝でブラジルと当たりうる（ともに1位通過の場合）' })),
+      h('div', { class: 'tile' }, h('p', { class: 'k', text: '欧州勢2チームの組になる確率' }), h('p', { class: 'v', text: pct(STATS.twoUEFA, n) }), h('p', { class: 's', text: '日本以外の3チームのうち2チームが欧州勢' })),
+      h('div', { class: 'tile' }, h('p', { class: 'k', text: 'プレーオフ勝者と同じ組になる確率' }), h('p', { class: 'v', text: pct(poSame, n) }), h('p', { class: 's', text: 'ポット4の8枠のうち3枠がプレーオフ勝者（2027年3月まで未定）' }))));
+
+    // group distribution (vertical bars)
+    const gmax = Math.max.apply(null, GROUPS.map(function (g) { return STATS.group[g] || 0; }).concat([1]));
+    const vb = h('ul', { class: 'vbars', role: 'list' });
+    GROUPS.forEach(function (g) {
+      const c = STATS.group[g] || 0;
+      const hgt = c ? Math.max(3, c / gmax * 100) : 0;
+      vb.appendChild(h('li', { 'aria-label': 'グループ' + g + ' ' + pct(c, n) },
+        h('span', { class: 'v', text: pct(c, n) }),
+        h('span', { class: 'col' + (c ? '' : ' zero'), style: 'height:' + (c ? 'calc(' + hgt.toFixed(1) + '% * .7)' : '2px'), 'aria-hidden': 'true' }),
+        h('span', { class: 'k', text: g })));
+    });
+    body.appendChild(h('div', { class: 'chart' },
+      h('h3', { text: '日本が入るグループの確率' }),
+      h('p', { class: 'cap', text: 'A〜H組それぞれに入った割合です。C・E・G組が低いのは、ブラジルのいるパスウェイ1（A・C・E・G組）の残り3枠のうち2枠をランキング上位4チームが使うため、日本が入れる枠が1つしか残らないからです。B・D・F・H組の差は誤差の範囲です。' }), vb));
+
+    // opponents by pot
+    const jpConf = TEAM[JP].conf;
+    const sameConf = D.teams.filter(function (t) { return t.conf === jpConf && t.id !== JP; }).map(function (t) { return t.ja; });
+    const cols = h('div', { class: 'chart-cols' });
+    [2, 3, 4].forEach(function (p) {
+      cols.appendChild(h('div', null,
+        h('h4', { class: 'sub-h', style: 'margin-top:0', text: 'ポット' + p + 'の対戦相手' }),
+        hbars(sortedRows(STATS.opponentByPot[p] || {}, 'PO'))));
+    });
+    body.appendChild(h('div', { class: 'chart' },
+      h('h3', { text: '対戦相手になりやすいチーム' }),
+      h('p', { class: 'cap', text: 'ポット1の日本は、ポット2・3・4から1チームずつと同じ組になります。同じ連盟（' + jpConf + '）のチーム' + (sameConf.length ? '（' + sameConf.join('・') + '）' : '') + 'は同組になりません。' }),
+      cols));
+
+    // pot-1 teams on Japan's pathway
+    body.appendChild(h('div', { class: 'chart' },
+      h('h3', { text: '各チームが日本と同じ山（パスウェイ）に入る確率' }),
+      h('p', { class: 'cap', text: 'ポット1の7チームが、日本と同じパスウェイに入った割合です。ブラジルはA組固定なので、日本がパスウェイ1に入る確率と一致します。' }),
+      hbars(sortedRows(STATS.sameHalfPot1, 'BRA'))));
+
+    // quarter-final pot-1 opponents
+    body.appendChild(h('div', { class: 'chart' },
+      h('h3', { text: '準々決勝で当たりうるポット1の相手' }),
+      h('p', { class: 'cap', text: '日本がグループ1位で勝ち上がった場合に、準々決勝でぶつかる側の組の1位（ポット1のチーム）です。' }),
+      hbars(sortedRows(STATS.qfPot1, 'BRA'))));
+
+    if (n < 10000) {
+      body.appendChild(h('p', { class: 'warn', text: '※集計回数が少ないため、数値には数ポイント程度の誤差があります。目安としてご覧ください。' }));
+    }
+  }
+
+  /* ===================================================================
+   * 10. Share, notes, toast
+   * =================================================================== */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = els.toast;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function shareUrl() { return SITE_URL + '?seed=' + S.seed; }
+  function shareText() {
+    const g = S.result.groupOf[JP];
+    const names = jpOpponents().map(function (o) { return o.inf.name; }).join('、');
+    return '女子W杯2027抽選シミュ🇯🇵 日本はグループ' + g + '！ 相手は' + names + '。あなたの結果は？ #なでしこジャパン #女子W杯 @QuintupleOneDay';
+  }
+  function updateShare(on) {
+    const a = els.tweet, copy = els.copy;
+    if (!on) {
+      a.removeAttribute('href');
+      a.setAttribute('aria-disabled', 'true');
+      copy.disabled = true;
+      els.sharePreview.hidden = true;
+      els.shareUrl.hidden = true;
+      els.shareLead.textContent = '抽選が終わると、この抽選結果をXでシェアしたり、リンクをコピーしたりできます。';
+      return;
+    }
+    const text = shareText(), url = shareUrl();
+    a.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    a.setAttribute('aria-disabled', 'false');
+    copy.disabled = false;
+    els.sharePreview.textContent = text + ' ' + url;
+    els.sharePreview.hidden = false;
+    els.shareUrl.value = url;
+    els.shareUrl.hidden = false;
+    els.shareLead.textContent = 'リンクを開いた人にも、同じ抽選結果（抽選番号 #' + S.seed + '）が表示されます。';
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      const ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;left:-999px;top:0' });
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+  function onCopy() {
+    if (els.copy.disabled) return;
+    copyText(shareUrl()).then(function () {
+      toast('リンクをコピーしました');
+    }, function () {
+      els.shareUrl.focus(); els.shareUrl.select();
+      toast('コピーできませんでした。リンクを選択してコピーしてください');
+    });
+  }
+
+  function renderNotes() {
+    const list = $('#notes-list');
+    clear(list);
+    const top = D.teams.filter(function (t) { return !t.host; }).sort(function (a, b) { return a.rank - b.rank; }).slice(0, 4).map(function (t) { return t.ja; });
+    const link = function (href, text) { return h('a', { href: href, target: '_blank', rel: 'noopener', text: text }); };
+    list.appendChild(h('li', { text: 'ポット分けは' + D.rankingDate + '発表のFIFAランキングに基づく暫定版です。欧州プレーオフ（12月1日・5日）は、FIFAランキング上位国が勝ち上がると仮定しています。' + D.nextUpdate + '発表の最新ランキングを受けて更新予定です。' }));
+    list.appendChild(h('li', { text: '大陸間プレーオフの出場国・組み合わせ（12月10日抽選）は、抽選のたびにランダムに仮定しています。ポット4の「プレーオフ勝者①〜③」は、その回の仮の組み合わせです。' }));
+    list.appendChild(h('li', null,
+      '抽選の動きについての仮定：ポット1のチームは、条件を満たすグループの中からランダムに入ります。ポット2〜4のチームは、条件を満たす最初のグループ（A組から順）に入ります。近年のFIFAの抽選に倣った仮定で、FIFAの抽選手順書にはこの細かな動作は明記されていません。',
+      h('ul', { class: 'rules' },
+        h('li', { text: '開催国ブラジルはA組の1位に固定。他のポット1のチームは各組の1位に入ります。' }),
+        h('li', { text: '同じ大陸連盟のチームは1組に1チームまで。欧州（UEFA）だけは1組に最低1チーム、最大2チーム。' }),
+        h('li', { text: 'ポット1のランキング上位4チーム（' + top.join('・') + '）は、1位と2位、3位と4位がそれぞれ別のパスウェイに入ります。' }),
+        h('li', { text: 'ポット2〜4のチームが入る位置番号（1〜4）は、グループごとにあらかじめ決まっています。' }))));
+    list.appendChild(h('li', null, '出典：FIFA Draw Procedures、Competition Regulations、試合日程、FIFAランキング（', link('https://inside.fifa.com', 'inside.fifa.com'), '）。データの版：' + D.version + '。'));
+    list.appendChild(h('li', null, '作者：QuintupleOneDay｜ブログ ', link('https://note.com/quintupleoneday', 'note.com/quintupleoneday'), '｜X ', link('https://x.com/quintupleoneday', '@quintupleoneday')));
+  }
+
+  /* ===================================================================
+   * 11. Controls and boot
+   * =================================================================== */
+  function updateControls() {
+    const s = S.status;
+    els.main.setAttribute('data-status', s);
+    els.start.disabled = s === 'running';
+    els.start.textContent = s === 'running' ? '抽選中…' : (s === 'step' && S.placed > 0 && S.placed < TOTAL) ? '続きを自動再生' : '抽選スタート';
+    els.step.textContent = s === 'running' ? '一時停止' : (s === 'step' && S.placed > 0) ? '次の1チーム（' + S.placed + '/' + TOTAL + '）' : '1チームずつ';
+    els.instant.disabled = s === 'done';
+    els.seed.textContent = '#' + S.seed;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-speed]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-speed') === S.speed ? 'true' : 'false');
+    });
+  }
+  function showIdle() {
+    S.status = 'idle';
+    setNarration('抽選の準備ができました。', reducedMotion()
+      ? '「抽選スタート」か「結果だけ見る」を押してください。まず開催国ブラジルがA組に入ります。'
+      : '「抽選スタート」で実況つきの抽選が始まります。まず開催国ブラジルがA組に入ります。\n1チームずつ確かめたいときは「1チームずつ」、すぐ結果を見たいときは「結果だけ見る」を。');
+    updateControls();
+  }
+  function newDraw(seed) {
+    stopTimers();
+    safePrepare(seed);
+    renderPots();
+    resetBoard();
+    S.fromUrl = false;
+  }
+
+  function boot() {
+    els.main = $('#main');
+    els.start = $('#btn-start'); els.step = $('#btn-step'); els.instant = $('#btn-instant'); els.again = $('#btn-again');
+    els.seed = $('#seed-label');
+    els.potsGrid = $('#pots-grid'); els.potsLead = $('#pots-lead');
+    els.boardGrid = $('#board-grid'); els.board = $('#board');
+    els.narration = $('#narration');
+    els.spot = $('#spot'); els.spotPot = $('#spot-pot'); els.spotFlag = $('#spot-flag'); els.spotName = $('#spot-name');
+    els.japanBody = $('#japan-body'); els.bracketBody = $('#bracket-body');
+    els.tweet = $('#btn-tweet'); els.copy = $('#btn-copy'); els.sharePreview = $('#share-preview');
+    els.shareUrl = $('#share-url'); els.shareLead = $('#share-lead'); els.toast = $('#toast');
+
+    buildBoard();
+    renderStats();
+    renderNotes();
+
+    els.start.addEventListener('click', startAnimated);
+    els.step.addEventListener('click', onStep);
+    els.instant.addEventListener('click', function () { S.fromUrl = false; instantAll(); });
+    els.again.addEventListener('click', function () { newDraw(randomSeed()); showIdle(); });
+    els.copy.addEventListener('click', onCopy);
+    els.tweet.addEventListener('click', function (e) {
+      if (els.tweet.getAttribute('aria-disabled') === 'true') e.preventDefault();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-speed]'), function (b) {
+      b.addEventListener('click', function () { S.speed = b.getAttribute('data-speed'); updateControls(); });
+    });
+
+    const urlSeed = seedFromUrl();
+    if (urlSeed != null) {
+      const same = safePrepare(urlSeed);
+      renderPots();
+      resetBoard();
+      S.fromUrl = same;
+      instantAll();                                   // shared link: show the result straight away
+    } else {
+      safePrepare(randomSeed());
+      renderPots();
+      resetBoard();
+      showIdle();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
