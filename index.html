@@ -661,78 +661,66 @@ noscript .panel { margin-top: 16px; }
  * DATA — edit this file to update the simulator (e.g. after 7 Dec 2026)
  *
  * status: 'Q' = qualified (confirmed)   'P' = projected (not yet decided)
- * rank / pts: FIFA/Coca-Cola Women's World Ranking, 20 Oct 2026
- *   (points as listed by globalfootballrankings.com; top ranks cross-checked
- *    against inside.fifa.com). Replace with the 7 Dec 2026 edition.
+ * rank / pts: FIFA/Coca-Cola Women's World Ranking, 7 Dec 2026 (official edition
+ *   used for the pots), read from inside.fifa.com on 7 Dec 2026.
+ * Qualified UEFA teams and play-off entrants: confirmed results of 5 Dec 2026.
  * flag: flagcdn.com code (null = show text badge)
  * ===================================================================== */
 (function (root) {
   'use strict';
 
   var DATA = {
-    version: '2026-11-30',
-    rankingDate: '2026年10月20日',
-    nextUpdate: '2026年12月7日',
+    version: '2026-12-07',
+    rankingDate: '2026年12月7日',
+    nextUpdate: '2026年12月10日',
 
     teams: [
       // id,   ja,                en,              conf,       rank, pts,     flag,     status, host
-      t('BRA', 'ブラジル',        'Brazil',        'CONMEBOL',   7, 1970.87, 'br',     'Q', true),
-      t('ESP', 'スペイン',        'Spain',         'UEFA',       1, 2121.50, 'es',     'Q'),
-      t('USA', 'アメリカ',        'USA',           'CONCACAF',   2, 2042.38, 'us',     'Q'),
-      t('GER', 'ドイツ',          'Germany',       'UEFA',       3, 2034.62, 'de',     'Q'),
-      t('ENG', 'イングランド',    'England',       'UEFA',       4, 2025.47, 'gb-eng', 'P'),
-      t('JPN', '日本',            'Japan',         'AFC',        5, 1994.43, 'jp',     'Q'),
-      t('FRA', 'フランス',        'France',        'UEFA',       6, 1983.77, 'fr',     'Q'),
-      t('SWE', 'スウェーデン',    'Sweden',        'UEFA',       8, 1938.13, 'se',     'P'),
-      t('CAN', 'カナダ',          'Canada',        'CONCACAF',   9, 1926.96, 'ca',     'Q'),
-      t('DEN', 'デンマーク',      'Denmark',       'UEFA',      10, 1920.14, 'dk',     'Q'),
-      t('NED', 'オランダ',        'Netherlands',   'UEFA',      11, 1918.30, 'nl',     'P'),
+      t('BRA', 'ブラジル',        'Brazil',        'CONMEBOL',   7, 1971.41, 'br',     'Q', true),
+      t('ESP', 'スペイン',        'Spain',         'UEFA',       1, 2120.53, 'es',     'Q'),
+      t('ENG', 'イングランド',    'England',       'UEFA',       2, 2029.92, 'gb-eng', 'Q'),
+      t('GER', 'ドイツ',          'Germany',       'UEFA',       3, 2025.08, 'de',     'Q'),
+      t('USA', 'アメリカ',        'USA',           'CONCACAF',   4, 2005.84, 'us',     'Q'),
+      t('JPN', '日本',            'Japan',         'AFC',        5, 1994.49, 'jp',     'Q'),
+      t('FRA', 'フランス',        'France',        'UEFA',       6, 1982.70, 'fr',     'Q'),
+      t('CAN', 'カナダ',          'Canada',        'CONCACAF',   8, 1933.96, 'ca',     'Q'),
+      t('NED', 'オランダ',        'Netherlands',   'UEFA',       9, 1927.08, 'nl',     'Q'),
+      t('SWE', 'スウェーデン',    'Sweden',        'UEFA',      10, 1920.73, 'se',     'Q'),
+      t('DEN', 'デンマーク',      'Denmark',       'UEFA',      11, 1920.33, 'dk',     'Q'),
       t('PRK', '北朝鮮',          'DPR Korea',     'AFC',       12, 1916.52, 'kp',     'Q'),
-      t('NOR', 'ノルウェー',      'Norway',        'UEFA',      13, 1883.31, 'no',     'P'),
-      t('ITA', 'イタリア',        'Italy',         'UEFA',      14, 1871.59, 'it',     'P'),
-      t('AUS', 'オーストラリア',  'Australia',     'AFC',       15, 1831.48, 'au',     'Q'),
-      t('ISL', 'アイスランド',    'Iceland',       'UEFA',      16, 1799.75, 'is',     'P'),
-      t('KOR', '韓国',            'Korea Republic','AFC',       17, 1791.13, 'kr',     'Q'),
-      t('CHN', '中国',            'China PR',      'AFC',       18, 1786.80, 'cn',     'Q'),
-      t('COL', 'コロンビア',      'Colombia',      'CONMEBOL',  19, 1780.16, 'co',     'Q'),
-      t('IRL', 'アイルランド',    'Rep. of Ireland','UEFA',     21, 1771.66, 'ie',     'P'),
-      t('MEX', 'メキシコ',        'Mexico',        'CONCACAF',  28, 1707.10, 'mx',     'Q'),
-      t('ARG', 'アルゼンチン',    'Argentina',     'CONMEBOL',  30, 1689.16, 'ar',     'Q'),
-      t('NZL', 'ニュージーランド','New Zealand',   'OFC',       33, 1645.41, 'nz',     'Q'),
-      t('PHI', 'フィリピン',      'Philippines',   'AFC',       39, 1562.91, 'ph',     'Q'),
-      t('JAM', 'ジャマイカ',      'Jamaica',       'CONCACAF',  40, 1558.19, 'jm',     'Q'),
-      t('CMR', 'カメルーン',      'Cameroon',      'CAF',       62, 1416.49, 'cm',     'Q'),
-      t('MAR', 'モロッコ',        'Morocco',       'CAF',       64, 1384.71, 'ma',     'Q'),
-      t('ALG', 'アルジェリア',    'Algeria',       'CAF',       73, 1346.06, 'dz',     'Q'),
-      t('MWI', 'マラウイ',        'Malawi',        'CAF',      104, 1177.33, 'mw',     'Q')
+      t('NOR', 'ノルウェー',      'Norway',        'UEFA',      13, 1897.40, 'no',     'Q'),
+      t('ITA', 'イタリア',        'Italy',         'UEFA',      14, 1892.80, 'it',     'Q'),
+      t('AUS', 'オーストラリア',  'Australia',     'AFC',       15, 1831.39, 'au',     'Q'),
+      t('ISL', 'アイスランド',    'Iceland',       'UEFA',      16, 1827.04, 'is',     'Q'),
+      t('IRL', 'アイルランド',    'Rep. of Ireland','UEFA',     17, 1796.14, 'ie',     'Q'),
+      t('CHN', '中国',            'China PR',      'AFC',       19, 1785.81, 'cn',     'Q'),
+      t('KOR', '韓国',            'Korea Republic','AFC',       20, 1784.72, 'kr',     'Q'),
+      t('COL', 'コロンビア',      'Colombia',      'CONMEBOL',  22, 1780.26, 'co',     'Q'),
+      t('MEX', 'メキシコ',        'Mexico',        'CONCACAF',  28, 1709.17, 'mx',     'Q'),
+      t('ARG', 'アルゼンチン',    'Argentina',     'CONMEBOL',  29, 1698.83, 'ar',     'Q'),
+      t('NZL', 'ニュージーランド','New Zealand',   'OFC',       33, 1651.87, 'nz',     'Q'),
+      t('JAM', 'ジャマイカ',      'Jamaica',       'CONCACAF',  35, 1611.04, 'jm',     'Q'),
+      t('PHI', 'フィリピン',      'Philippines',   'AFC',       39, 1556.45, 'ph',     'Q'),
+      t('CMR', 'カメルーン',      'Cameroon',      'CAF',       60, 1434.63, 'cm',     'Q'),
+      t('MAR', 'モロッコ',        'Morocco',       'CAF',       65, 1393.90, 'ma',     'Q'),
+      t('ALG', 'アルジェリア',    'Algeria',       'CAF',       73, 1349.19, 'dz',     'Q'),
+      t('MWI', 'マラウイ',        'Malawi',        'CAF',       99, 1198.47, 'mw',     'Q')
     ],
 
-    // Projected UEFA play-off round 2 (1 & 5 Dec): higher FIFA-ranked side assumed to win.
-    // The lowest-ranked winner (UEFA league ranking; FIFA rank used as a proxy) goes to
-    // the inter-confederation play-off instead.
-    uefaTies: [
-      ['ENG', 'ウクライナ'], ['SWE', 'スコットランド'], ['NED', 'スロベニア'], ['NOR', 'ウェールズ'],
-      ['ITA', 'フィンランド'], ['ISL', 'ポルトガル'], ['IRL', 'ポーランド'], ['AUT', 'スイス']
-    ],
-
-    // Inter-confederation play-off, final phase (Feb–Mar 2027): 6 teams, 3 paths.
-    // Fixed entrants + uncertain ones; the simulator samples the uncertain ones.
+    // Inter-confederation play-off, final phase (Feb–Mar 2027): 6 teams, 3 single-match paths.
+    // Seeds = three highest-ranked teams (different confederations) on the 7 Dec ranking.
+    // The pairings are drawn on 10 Dec 2026 (same confederation cannot meet), so the
+    // simulator samples one valid pairing per draw until then.
     playoff: {
-      fixed: [
-        po('AUT', 'オーストリア', 'UEFA', 25, 'at', 'P'),
-        po('VEN', 'ベネズエラ', 'CONMEBOL', 42, 've', 'Q')
+      seeds: [
+        po('AUT', 'オーストリア', 'UEFA', 23, 'at'),
+        po('VEN', 'ベネズエラ', 'CONMEBOL', 42, 've'),
+        po('HAI', 'ハイチ', 'CONCACAF', 45, 'ht')
       ],
-      concacafTies: [   // the two winners advance (played 2 Dec 2026)
-        [po('CRC', 'コスタリカ', 'CONCACAF', 41, 'cr'), po('SLV', 'エルサルバドル', 'CONCACAF', 78, 'sv')],
-        [po('HAI', 'ハイチ', 'CONCACAF', 48, 'ht'), po('PAN', 'パナマ', 'CONCACAF', 54, 'pa')]
-      ],
-      preliminary: [     // Rabat, 28 Nov – 5 Dec 2026: top two of six advance
-        po('TPE', 'チャイニーズ・タイペイ', 'AFC', 38, null),
-        po('UZB', 'ウズベキスタン', 'AFC', 51, 'uz'),
-        po('PNG', 'パプアニューギニア', 'OFC', 55, 'pg'),
-        po('RSA', '南アフリカ', 'CAF', 59, 'za'),
-        po('ECU', 'エクアドル', 'CONMEBOL', 60, 'ec'),
-        po('GHA', 'ガーナ', 'CAF', 65, 'gh')
+      others: [
+        po('RSA', '南アフリカ', 'CAF', 49, 'za'),
+        po('GHA', 'ガーナ', 'CAF', 55, 'gh'),
+        po('SLV', 'エルサルバドル', 'CONCACAF', 77, 'sv')
       ]
     },
 
@@ -773,18 +761,11 @@ noscript .panel { margin-top: 16px; }
   }
 
   /* Sample the three play-off paths (rng: function returning [0,1)).
-   * Concacaf ties: 50/50. Preliminary: two of six uniformly (results not modelled).
-   * Seeds = three highest-ranked of the six; each seed is paired at random with an
-   * unseeded team from a different confederation (Draw Procedures §3/§5). */
+   * Seeds are fixed; each seed is paired at random with an unseeded team from a
+   * different confederation (Draw Procedures; draw on 10 Dec 2026). */
   function samplePlayoffPaths(rng) {
-    var P = DATA.playoff;
-    var six = P.fixed.slice();
-    P.concacafTies.forEach(function (tie) { six.push(tie[rng() < 0.5 ? 0 : 1]); });
-    var pre = P.preliminary.slice();
-    for (var k = 0; k < 2; k++) six.push(pre.splice(Math.floor(rng() * pre.length), 1)[0]);
-    six.sort(function (a, b) { return a.rank - b.rank; });
-    var seeds = six.slice(0, 3), uns = six.slice(3);
-    for (var attempt = 0; attempt < 50; attempt++) {
+    var P = DATA.playoff, seeds = P.seeds, uns = P.others;
+    for (var attempt = 0; attempt < 100; attempt++) {
       var perm = uns.slice();
       for (var i = perm.length - 1; i > 0; i--) {
         var j = Math.floor(rng() * (i + 1)); var tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
@@ -1246,7 +1227,7 @@ noscript .panel { margin-top: 16px; }
 <script>
 /* ===== stats.js ===== */
 /* generated by precompute.js — do not edit by hand */
-(function(r){var S={"n":50000,"group":{"G":5473,"B":8381,"H":8426,"C":5642,"F":8209,"E":5535,"D":8334},"opponent":{"MEX":10505,"ISL":8361,"MWI":6443,"CMR":6330,"ARG":10204,"NED":8369,"PO":17848,"COL":10358,"NOR":8375,"JAM":6953,"NZL":7938,"DEN":8232,"ITA":8345,"IRL":10995,"CAN":8318,"MAR":6218,"ALG":6208},"opponentByPot":{"2":{"ISL":8361,"NED":8369,"NOR":8375,"DEN":8232,"ITA":8345,"CAN":8318},"3":{"MEX":10505,"ARG":10204,"COL":10358,"NZL":7938,"IRL":10995},"4":{"MWI":6443,"CMR":6330,"PO":17848,"JAM":6953,"MAR":6218,"ALG":6208}},"qfPot1":{"USA":8314,"ENG":8213,"SWE":5588,"GER":8464,"BRA":5642,"FRA":5495,"ESP":8284},"sameHalfPot1":{"BRA":16650,"ENG":24923,"USA":25013,"ESP":24987,"FRA":16567,"SWE":16783,"GER":25077},"twoUEFA":13091,"poAFCblocked":0,"pathway":{"1":16650,"2":33350},"generated":"2026-11-30T20:26:38.168Z","dataVersion":"2026-11-30"};if(typeof module!=='undefined'&&module.exports)module.exports=S;else r.WWC_STATS=S;})(typeof window!=='undefined'?window:this);
+(function(r){var S={"n":50000,"group":{"C":5694,"F":8358,"D":8304,"G":5443,"E":5497,"B":8432,"H":8272},"opponent":{"ITA":8447,"PO":23343,"ARG":8940,"NED":8273,"NZL":6727,"DEN":8331,"IRL":5584,"CMR":6726,"SWE":8410,"COL":8757,"ALG":6808,"MWI":6576,"ISL":8224,"JAM":10061,"MEX":9931,"NOR":8315,"MAR":6547},"opponentByPot":{"2":{"ITA":8447,"NED":8273,"DEN":8331,"SWE":8410,"ISL":8224,"NOR":8315},"3":{"ARG":8940,"NZL":6727,"IRL":5584,"COL":8757,"JAM":10061,"MEX":9931},"4":{"PO":23343,"CMR":6726,"ALG":6808,"MWI":6576,"MAR":6547}},"qfPot1":{"BRA":5694,"FRA":5545,"CAN":5557,"ENG":8315,"ESP":8184,"GER":8420,"USA":8285},"sameHalfPot1":{"BRA":16634,"ENG":25084,"USA":25069,"ESP":24916,"FRA":16729,"CAN":16637,"GER":24931},"twoUEFA":15005,"poAFCblocked":0,"pathway":{"1":16634,"2":33366},"generated":"2026-12-07T11:37:26.543Z","dataVersion":"2026-12-07"};if(typeof module!=='undefined'&&module.exports)module.exports=S;else r.WWC_STATS=S;})(typeof window!=='undefined'?window:this);
 
 </script>
 <script>
@@ -1468,7 +1449,7 @@ const SITE_URL = 'https://quintupleoneday.github.io/wwc2027-draw/';
         h('div', { class: 'pot-h' }, h('i', { class: 'potdot p' + p, text: p }), 'POT ' + p),
         ul));
     });
-    els.potsLead.textContent = '数字はFIFAランキング順位（' + D.rankingDate + '発表）。「暫定」は出場や順位が確定していないチームです。';
+    els.potsLead.textContent = '数字はFIFAランキング順位（' + D.rankingDate + '発表）。「暫定」は12月10日に組み合わせが決まる大陸間プレーオフの枠です。';
   }
 
   function potAt(g, pos) {
@@ -2049,7 +2030,7 @@ const SITE_URL = 'https://quintupleoneday.github.io/wwc2027-draw/';
     }
     const n = STATS.n;
     $('#stats-h').textContent = nLabel(n) + 'シミュレーションで見る日本の運命';
-    body.appendChild(h('p', { class: 'lead', text: 'この抽選ロジックで' + nLabel(n) + '、日本の入る組と対戦相手を数えました。1回ごとに、大陸間プレーオフの出場国・組み合わせも抽選して仮定しています。' }));
+    body.appendChild(h('p', { class: 'lead', text: 'この抽選ロジックで' + nLabel(n) + '、日本の入る組と対戦相手を数えました。1回ごとに、大陸間プレーオフの組み合わせ（12月10日抽選）もルールに沿ってランダムに仮定しています。' }));
 
     // headline tiles
     const brazilSame = STATS.sameHalfPot1.BRA || 0;
@@ -2171,12 +2152,12 @@ const SITE_URL = 'https://quintupleoneday.github.io/wwc2027-draw/';
     clear(list);
     const top = D.teams.filter(function (t) { return !t.host; }).sort(function (a, b) { return a.rank - b.rank; }).slice(0, 4).map(function (t) { return t.ja; });
     const link = function (href, text) { return h('a', { href: href, target: '_blank', rel: 'noopener', text: text }); };
-    list.appendChild(h('li', { text: 'ポット分けは' + D.rankingDate + '発表のFIFAランキングに基づく暫定版です。欧州プレーオフ（12月1日・5日）は、FIFAランキング上位国が勝ち上がると仮定しています。' + D.nextUpdate + '発表の最新ランキングを受けて更新予定です。' }));
-    list.appendChild(h('li', { text: '大陸間プレーオフの出場国・組み合わせ（12月10日抽選）は、抽選のたびにランダムに仮定しています。ポット4の「プレーオフ勝者①〜③」は、その回の仮の組み合わせです。' }));
+    list.appendChild(h('li', { text: 'ポット分けは、' + D.rankingDate + '発表のFIFAランキング（抽選に使われる版）と、12月5日までに確定した出場国に基づいています。' }));
+    list.appendChild(h('li', { text: '大陸間プレーオフの6チーム（オーストリア、ベネズエラ、ハイチ、南アフリカ、ガーナ、エルサルバドル）の組み合わせは12月10日に抽選されるため、抽選のたびにルールに沿ってランダムに仮定しています。ポット4の「プレーオフ勝者①〜③」は、その回の仮の組み合わせです。組み合わせ決定後に更新予定です。' }));
     list.appendChild(h('li', null,
       '抽選の動きについての仮定：ポット1のチームは、条件を満たすグループの中からランダムに入ります。ポット2〜4のチームは、条件を満たす最初のグループ（A組から順）に入ります。近年のFIFAの抽選に倣った仮定で、FIFAの抽選手順書にはこの細かな動作は明記されていません。',
       h('ul', { class: 'rules' },
-        h('li', { text: '開催国ブラジルはA組の1位に固定。他のポット1のチームは各組の1位に入ります。' }),
+        h('li', { text: '開催国ブラジルはA組の1番（A1）に固定。他のポット1のチームは各組の1番に入ります。' }),
         h('li', { text: '同じ大陸連盟のチームは1組に1チームまで。欧州（UEFA）だけは1組に最低1チーム、最大2チーム。' }),
         h('li', { text: 'ポット1のランキング上位4チーム（' + top.join('・') + '）は、1位と2位、3位と4位がそれぞれ別のパスウェイに入ります。' }),
         h('li', { text: 'ポット2〜4のチームが入る位置番号（1〜4）は、グループごとにあらかじめ決まっています。' }))));
